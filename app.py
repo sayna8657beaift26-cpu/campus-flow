@@ -1,10 +1,11 @@
 from flask import Flask, request, jsonify, render_template
 import sqlite3
+import os
 from datetime import datetime, timedelta
 
 app = Flask(__name__)
 
-DATABASE = "campusflow.db"
+DATABASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "campusflow.db")
 
 
 # Database connection
@@ -30,6 +31,10 @@ def create_table():
 
     conn.commit()
     conn.close()
+
+
+# Ensure the database table exists when deployed with Gunicorn (not only when run directly).
+create_table()
 
 
 # Homepage
@@ -376,5 +381,4 @@ def service_worker():
     response.headers["Content-Type"] = "application/javascript"
     return response
 if __name__ == "__main__":
-    create_table()
     app.run(host="0.0.0.0", port=5000, debug=True)
