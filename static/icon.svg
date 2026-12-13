@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110" fill="#12344d"/>
+  <path d="M100 340 L190 240 L270 300 L400 150"
+        fill="none" stroke="#35d0ba"
+        stroke-width="28" stroke-linecap="round"
+        stroke-linejoin="round"/>
+  <circle cx="100" cy="340" r="22" fill="white"/>
+  <circle cx="190" cy="240" r="22" fill="white"/>
+  <circle cx="270" cy="300" r="22" fill="white"/>
+  <circle cx="400" cy="150" r="22" fill="white"/>
+  <text x="256" y="425" font-size="58"
+        text-anchor="middle" fill="white"
+        font-family="Arial" font-weight="bold">CF</text>
+</svg>
