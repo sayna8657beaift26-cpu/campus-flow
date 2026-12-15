@@ -560,3 +560,29 @@ if ("serviceWorker" in navigator) {
             });
     });
 }
+
+// CampusFlow app-style navigation (desktop tabs + mobile bottom bar)
+(function(){
+  const validPages=['home','explore','report','insights','profile'];
+  function activatePage(page){
+    if(!validPages.includes(page)) page='home';
+    document.querySelectorAll('.page-view').forEach(el=>el.classList.toggle('active',el.dataset.page===page));
+    document.querySelectorAll('[data-page-link]').forEach(el=>el.classList.toggle('active',el.dataset.pageLink===page));
+    document.body.dataset.currentPage=page;
+    if(page==='explore' && window.campusMapInstance){setTimeout(()=>window.campusMapInstance.invalidateSize(true),180);}
+    if(page==='insights' && window.Chart){setTimeout(()=>document.querySelectorAll('#page-insights canvas').forEach(c=>{const ch=Chart.getChart(c);if(ch)ch.resize();}),180);}
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  document.addEventListener('click',function(e){
+    const target=e.target.closest('[data-page-link]');
+    if(!target)return;
+    const page=target.dataset.pageLink;
+    if(!validPages.includes(page))return;
+    e.preventDefault();
+    history.replaceState(null,'','#'+page);
+    activatePage(page);
+  });
+  window.addEventListener('hashchange',()=>activatePage(location.hash.slice(1)));
+  document.addEventListener('DOMContentLoaded',()=>activatePage(validPages.includes(location.hash.slice(1))?location.hash.slice(1):'home'));
+  if(document.readyState!=='loading') activatePage(validPages.includes(location.hash.slice(1))?location.hash.slice(1):'home');
+})();
