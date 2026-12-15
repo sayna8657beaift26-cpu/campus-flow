@@ -7,13 +7,26 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='static.css') }}">
 </head>
 <body>
+
+<header class="topbar app-topbar">
+  <a class="brand" href="#home" data-page-link="home"><span class="brand-mark">C</span><span>Campus<span class="brand-accent">Flow</span><small>CAMPUS INTELLIGENCE</small></span></a>
+  <nav class="desktop-nav" aria-label="Main navigation">
+    <button class="nav-link active" data-page-link="home">Home</button>
+    <button class="nav-link" data-page-link="explore">Explore</button>
+    <button class="nav-link" data-page-link="report">Report</button>
+    <button class="nav-link" data-page-link="insights">Insights</button>
+    <button class="nav-link" data-page-link="profile">Profile</button>
+  </nav>
+  <span class="topbar-status"><i></i> Student-powered updates</span>
+</header>
+
 <main class="shell app-content">
  <div class="page-view active" id="page-home" data-page="home">
  <section class="hero" id="overview">
   <div class="hero-copy"><div class="eyebrow"><i></i> CHITKARA UNIVERSITY · PUNJAB</div>
    <h1>Move smarter.<br><span>Beat the crowd.</span></h1>
    <p>Know what’s happening across campus before you get there. Explore crowd reports, campus zones and estimated trends in one place.</p>
-   <div class="hero-actions"><a class="primary-btn" href="#map">Explore campus <b>↗</b></a><a class="text-btn" href="#report">Share a crowd update →</a></div>
+   <div class="hero-actions"><a class="primary-btn" href="#explore" data-page-link="explore">Explore campus <b>↗</b></a><a class="text-btn" href="#report" data-page-link="report">Share a crowd update →</a></div>
    <div class="hero-note"><span class="pulse"></span> Student-powered campus updates <em>·</em> Refreshed automatically</div>
   </div>
   <div class="hero-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-core"><span>CF</span><small>CAMPUS<br>FLOW</small></div><div class="float-tag tag-one">⌖ &nbsp; 4 campus zones</div><div class="float-tag tag-two">↗ &nbsp; Smarter campus</div></div>
@@ -74,7 +87,6 @@
  </div>
  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">C</span><span>Campus<span class="brand-accent">Flow</span><small>CAMPUS INTELLIGENCE</small></span></a><p>Built for a smarter, more connected campus.</p><span>© 2026 CampusFlow · Student project prototype</span></footer>
 </main>
-</div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 <script>
