@@ -1,182 +1,76 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CampusFlow | Campus Crowd Intelligence</title>
-    <link rel="manifest"
-      href="{{ url_for('static', filename='manifest.json') }}">
-
-<meta name="theme-color" content="#12344d">
-    <link rel="stylesheet" href="{{ url_for('static', filename='static.css') }}">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusFlow | Campus Intelligence</title>
+<link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+<meta name="theme-color" content="#081426">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='static.css') }}">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 </head>
-
 <body>
-
-    <header>
-        <h1>CampusFlow</h1>
-        <p>Smart Campus Crowd Intelligence System</p>
-    </header>
-
-    <main>
-
-        <section class="welcome">
-            <h2>Welcome to CampusFlow 👋</h2>
-            <p>Check campus crowd levels before visiting a location.</p>
-        </section>
-
-        <section class="zones">
-            <h2>Campus Zones</h2>
-
-            <div class="zone-grid">
-
-                <div class="zone-card">
-                    <h3>Z01 - Square One</h3>
-                    <p>Domino's area</p>
-                    <span>Peak: 12 PM - 2 PM</span>
-                </div>
-
-                <div class="zone-card">
-                    <h3>Z02 - Alpha Zone</h3>
-                    <p>Winter peak crowd</p>
-                    <span>Peak: 12 PM - 2 PM</span>
-                </div>
-
-                <div class="zone-card">
-                    <h3>Z03 - Sportitorium</h3>
-                    <p>Usually high crowd</p>
-                    <span>Peak: 12 PM - 4 PM</span>
-                </div>
-
-                <div class="zone-card">
-                    <h3>Z04 - Academic Blocks</h3>
-                    <p>Martin Luther & Rockefeller</p>
-                    <span>Peak: 12 PM - 2 PM</span>
-                </div>
-
-            </div>
-        </section>
-        <!-- Analytics Dashboard -->
-<section class="analytics-section">
-
-    <h2>📊 CampusFlow Analytics Dashboard</h2>
-    <p>Overview of crowd reports submitted across campus.</p>
-
-    <div class="analytics-cards">
-
-        <div class="analytics-card">
-            <h3>Total Reports</h3>
-            <p id="totalReports">0</p>
-        </div>
-
-        <div class="analytics-card high">
-            <h3>High Crowd</h3>
-            <p id="highReports">0</p>
-        </div>
-
-        <div class="analytics-card medium">
-            <h3>Medium Crowd</h3>
-            <p id="mediumReports">0</p>
-        </div>
-
-        <div class="analytics-card low">
-            <h3>Low Crowd</h3>
-            <p id="lowReports">0</p>
-        </div>
-
-    </div>
-
-    <div class="analytics-chart">
-        <h3>Zone-wise Reports</h3>
-        <canvas id="zoneChart"></canvas>
-    </div>
-
-    <div class="analytics-chart">
-        <h3>Daily Reports</h3>
-        <canvas id="dailyChart"></canvas>
-    </div>
-
-</section>
-
-        <section class="report-section">
-            <section class="forecast-section">
-                <section class="map-section">
-                    <h2>🗺️ Chitkara University Campus Map</h2>
-                    <p>Choose Satellite or Road view. Tap a marker to see crowd reports and schedule estimates.</p>
-                    <div class="map-toolbar" role="group" aria-label="Map layer controls">
-                        <button type="button" id="roadLayerBtn" class="map-layer-btn">Road view</button>
-                        <button type="button" id="satelliteLayerBtn" class="map-layer-btn active">Satellite view</button>
-                        <button type="button" id="fitCampusBtn" class="map-layer-btn">Show all zones</button>
-                    </div>
-                    <div id="campusMap" class="campus-map" aria-label="Interactive map of Chitkara University campus"></div>
-                    <div class="map-legend">
-                        <span><i class="legend-dot high"></i> High</span>
-                        <span><i class="legend-dot medium"></i> Medium</span>
-                        <span><i class="legend-dot low"></i> Low</span>
-                        <span><i class="legend-dot off"></i> Off / no estimate</span>
-                    </div>
-                    <p class="map-disclaimer">Zone pins use the coordinates supplied for this prototype. Crowd levels are based on student reports and schedule estimates, not live crowd sensing. Map tiles are provided by OpenStreetMap / Esri and require an internet connection.</p>
-                    <div id="zoneDetails" class="zone-details">
-                        <h3>Select a campus location</h3>
-                        <p>Zone information will appear here.</p>
-                    </div>
-                </section>
-    <h2>🔮 Smart Crowd Forecast</h2>
-    <p>Schedule-based crowd predictions for campus zones.</p>
-
-    <div id="predictions" class="zone-grid">
-        Loading predictions...
-    </div>
-</section>
-            <h2>Report Current Crowd</h2>
-
-            <form id="reportForm">
-
-                <label>Select Zone</label>
-                <select id="zone" required>
-                    <option value="">Choose a zone</option>
-                    <option value="Z01">Square One</option>
-                    <option value="Z02">Alpha Zone</option>
-                    <option value="Z03">Sportitorium</option>
-                    <option value="Z04">Academic Blocks</option>
-                </select>
-
-                <label>Crowd Level</label>
-                <select id="crowd" required>
-                    <option value="">Choose crowd level</option>
-                    <option value="Low">Low</option>
-                    <option value="Medium">Medium</option>
-                    <option value="High">High</option>
-                </select>
-
-                <label>Additional Note</label>
-                <input type="text" id="note"
-                    placeholder="Optional information">
-
-                <button type="submit">Submit Report</button>
-
-            </form>
-
-            <p id="message"></p>
-        </section>
-
-        <section class="reports-section">
-            <h2>Recent Crowd Reports</h2>
-            <div id="reports">
-                Loading reports...
-            </div>
-        </section>
-
-    </main>
-
-    <footer>
-        <p>CampusFlow © 2026 | Built for Smarter Campuses</p>
-    </footer>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-
-    <script src="{{ url_for('static', filename='app.js') }}"></script>
-
-</body>
-</html>
+<header class="topbar">
+ <a class="brand" href="#"><span class="brand-mark">C</span><span>Campus<span class="brand-accent">Flow</span><small>CAMPUS INTELLIGENCE</small></span></a>
+ <nav><a href="#overview">Overview</a><a href="#map">Campus map</a><a href="#forecast">Forecast</a><a href="#analytics">Analytics</a></nav>
+ <a class="nav-cta" href="#report">＋ Report crowd</a>
+</header>
+<main class="shell">
+ <section class="hero" id="overview">
+  <div class="hero-copy"><div class="eyebrow"><i></i> CHITKARA UNIVERSITY · PUNJAB</div>
+   <h1>Move smarter.<br><span>Beat the crowd.</span></h1>
+   <p>Know what’s happening across campus before you get there. Explore crowd reports, campus zones and estimated trends in one place.</p>
+   <div class="hero-actions"><a class="primary-btn" href="#map">Explore campus <b>↗</b></a><a class="text-btn" href="#report">Share a crowd update →</a></div>
+   <div class="hero-note"><span class="pulse"></span> Student-powered campus updates <em>·</em> Refreshed automatically</div>
+  </div>
+  <div class="hero-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-core"><span>CF</span><small>CAMPUS<br>FLOW</small></div><div class="float-tag tag-one">⌖ &nbsp; 4 campus zones</div><div class="float-tag tag-two">↗ &nbsp; Smarter campus</div></div>
+ </section>
+ <section class="section-block">
+  <div class="section-heading"><div><div class="eyebrow">CAMPUS AT A GLANCE</div><h2>Campus zones</h2><p>Explore the four tracked areas around campus.</p></div><span class="live-label"><i></i> LIVE REPORT FEED</span></div>
+  <div class="zone-grid">
+   <article class="zone-card zone-tile"><div class="zone-top"><span class="zone-id">ZONE 01</span><span class="zone-symbol">⌖</span></div><h3>Square One</h3><p>Domino’s area</p><div class="zone-foot"><span>Typical peak</span><b>12 PM – 2 PM</b></div></article>
+   <article class="zone-card zone-tile"><div class="zone-top"><span class="zone-id">ZONE 02</span><span class="zone-symbol">⌖</span></div><h3>Alpha Zone</h3><p>Winter weekday rush</p><div class="zone-foot"><span>Typical peak</span><b>12 PM – 2 PM</b></div></article>
+   <article class="zone-card zone-tile"><div class="zone-top"><span class="zone-id">ZONE 03</span><span class="zone-symbol">⌖</span></div><h3>Sportitorium</h3><p>Activity and sports area</p><div class="zone-foot"><span>Typical peak</span><b>12 PM – 4 PM</b></div></article>
+   <article class="zone-card zone-tile"><div class="zone-top"><span class="zone-id">ZONE 04</span><span class="zone-symbol">⌖</span></div><h3>Academic Blocks</h3><p>Martin Luther & Rockefeller</p><div class="zone-foot"><span>Typical peak</span><b>12 PM – 2 PM</b></div></article>
+  </div>
+ </section>
+ <section class="panel-section" id="map">
+  <div class="section-heading"><div><div class="eyebrow">EXPLORE LOCATIONS</div><h2>Campus map</h2><p>Select a marker to inspect a zone’s latest crowd information.</p></div><span class="map-badge">INTERACTIVE MAP</span></div>
+  <div class="map-toolbar"><button type="button" id="roadLayerBtn" class="map-layer-btn">Road view</button><button type="button" id="satelliteLayerBtn" class="map-layer-btn active">Satellite view</button><button type="button" id="fitCampusBtn" class="map-layer-btn">Show all zones</button></div>
+  <div id="campusMap" class="campus-map" aria-label="Interactive campus map"></div>
+  <div class="map-legend"><span><i class="legend-dot high"></i> High</span><span><i class="legend-dot medium"></i> Medium</span><span><i class="legend-dot low"></i> Low</span><span><i class="legend-dot off"></i> No estimate</span></div>
+  <p class="map-disclaimer">Crowd information is based on voluntary student reports and schedule-based estimates, not live crowd sensing. Map tiles require an internet connection.</p>
+  <div id="zoneDetails" class="zone-details"><h3>Select a campus location</h3><p>Zone information will appear here.</p></div>
+ </section>
+ <section class="section-block" id="forecast">
+  <div class="section-heading"><div><div class="eyebrow">PLAN AHEAD</div><h2>Smart crowd outlook</h2><p>Schedule-based estimates and experimental future outlooks.</p></div><span class="estimate-badge">ESTIMATES · NOT LIVE SENSING</span></div>
+  <div id="predictions" class="zone-grid">Loading predictions...</div>
+ </section>
+ <section class="panel-section" id="analytics">
+  <div class="section-heading"><div><div class="eyebrow">CAMPUS PULSE</div><h2>Analytics overview</h2><p>A snapshot of submitted crowd reports.</p></div><span class="map-badge">REPORT INSIGHTS</span></div>
+  <div class="analytics-cards">
+   <div class="analytics-card"><span>Total reports</span><p id="totalReports">0</p><small>All submitted updates</small></div>
+   <div class="analytics-card high"><span>High crowd</span><p id="highReports">0</p><small>High-level reports</small></div>
+   <div class="analytics-card medium"><span>Medium crowd</span><p id="mediumReports">0</p><small>Medium-level reports</small></div>
+   <div class="analytics-card low"><span>Low crowd</span><p id="lowReports">0</p><small>Low-level reports</small></div>
+  </div>
+  <div class="charts-grid"><div class="analytics-chart"><h3>Reports by zone</h3><canvas id="zoneChart"></canvas></div><div class="analytics-chart"><h3>Daily report activity</h3><canvas id="dailyChart"></canvas></div></div>
+ </section>
+ <section class="report-layout" id="report">
+  <div class="report-intro"><div class="eyebrow">HELP YOUR CAMPUS COMMUNITY</div><h2>See a crowd?<br><span>Share an update.</span></h2><p>Your anonymous report helps other students make better decisions about where to go.</p><div class="privacy-note">◇ &nbsp; No name or student ID required.</div></div>
+  <div class="report-section"><div class="form-heading"><span class="form-icon">↗</span><div><h2>Report current crowd</h2><p>Submit what you observe right now.</p></div></div>
+   <form id="reportForm">
+    <label for="zone">Campus zone</label><select id="zone" required><option value="">Choose a zone</option><option value="Z01">Z01 · Square One</option><option value="Z02">Z02 · Alpha Zone</option><option value="Z03">Z03 · Sportitorium</option><option value="Z04">Z04 · Academic Blocks</option></select>
+    <label for="crowd">Crowd level</label><select id="crowd" required><option value="">Choose crowd level</option><option value="Low">Low · Easy to move</option><option value="Medium">Medium · Some crowd</option><option value="High">High · Very crowded</option></select>
+    <label for="note">Additional note <span class="optional">OPTIONAL</span></label><input type="text" id="note" maxlength="180" placeholder="Anything useful to share?">
+    <button class="submit-btn" type="submit">Submit crowd report <b>→</b></button>
+   </form><p id="message" class="form-message" role="status"></p>
+  </div>
+ </section>
+ <section class="section-block reports-section"><div class="section-heading"><div><div class="eyebrow">COMMUNITY UPDATES</div><h2>Recent crowd reports</h2><p>Latest updates submitted by students.</p></div></div><div id="reports" class="reports-grid">Loading reports...</div></section>
+ <footer><a class="brand footer-brand" href="#"><span class="brand-mark">C</span><span>Campus<span class="brand-accent">Flow</span><small>CAMPUS INTELLIGENCE</small></span></a><p>Built for a smarter, more connected campus.</p><span>© 2026 CampusFlow · Student project prototype</span></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>
