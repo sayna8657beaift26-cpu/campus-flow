@@ -1,22 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CampusFlow | Campus Intelligence</title>
-<link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
-<meta name="theme-color" content="#081426">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='static.css') }}">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-</head>
-<body>
-<header class="topbar">
- <a class="brand" href="#"><span class="brand-mark">C</span><span>Campus<span class="brand-accent">Flow</span><small>CAMPUS INTELLIGENCE</small></span></a>
- <nav><a href="#overview">Overview</a><a href="#map">Campus map</a><a href="#forecast">Forecast</a><a href="#analytics">Analytics</a></nav>
- <a class="nav-cta" href="#report">＋ Report crowd</a>
-</header>
-<main class="shell">
+<main class="shell app-content">
+ <div class="page-view active" id="page-home" data-page="home">
  <section class="hero" id="overview">
   <div class="hero-copy"><div class="eyebrow"><i></i> CHITKARA UNIVERSITY · PUNJAB</div>
    <h1>Move smarter.<br><span>Beat the crowd.</span></h1>
@@ -35,6 +18,9 @@
    <article class="zone-card zone-tile"><div class="zone-top"><span class="zone-id">ZONE 04</span><span class="zone-symbol">⌖</span></div><h3>Academic Blocks</h3><p>Martin Luther & Rockefeller</p><div class="zone-foot"><span>Typical peak</span><b>12 PM – 2 PM</b></div></article>
   </div>
  </section>
+ <section class="section-block reports-section"><div class="section-heading"><div><div class="eyebrow">COMMUNITY UPDATES</div><h2>Recent crowd reports</h2><p>Latest updates submitted by students.</p></div></div><div id="reports" class="reports-grid">Loading reports...</div></section>
+ </div>
+ <div class="page-view" id="page-explore" data-page="explore">
  <section class="panel-section" id="map">
   <div class="section-heading"><div><div class="eyebrow">EXPLORE LOCATIONS</div><h2>Campus map</h2><p>Select a marker to inspect a zone’s latest crowd information.</p></div><span class="map-badge">INTERACTIVE MAP</span></div>
   <div class="map-toolbar"><button type="button" id="roadLayerBtn" class="map-layer-btn">Road view</button><button type="button" id="satelliteLayerBtn" class="map-layer-btn active">Satellite view</button><button type="button" id="fitCampusBtn" class="map-layer-btn">Show all zones</button></div>
@@ -43,6 +29,8 @@
   <p class="map-disclaimer">Crowd information is based on voluntary student reports and schedule-based estimates, not live crowd sensing. Map tiles require an internet connection.</p>
   <div id="zoneDetails" class="zone-details"><h3>Select a campus location</h3><p>Zone information will appear here.</p></div>
  </section>
+ </div>
+ <div class="page-view" id="page-insights" data-page="insights">
  <section class="section-block" id="forecast">
   <div class="section-heading"><div><div class="eyebrow">PLAN AHEAD</div><h2>Smart crowd outlook</h2><p>Schedule-based estimates and experimental future outlooks.</p></div><span class="estimate-badge">ESTIMATES · NOT LIVE SENSING</span></div>
   <div id="predictions" class="zone-grid">Loading predictions...</div>
@@ -57,6 +45,8 @@
   </div>
   <div class="charts-grid"><div class="analytics-chart"><h3>Reports by zone</h3><canvas id="zoneChart"></canvas></div><div class="analytics-chart"><h3>Daily report activity</h3><canvas id="dailyChart"></canvas></div></div>
  </section>
+ </div>
+ <div class="page-view" id="page-report" data-page="report">
  <section class="report-layout" id="report">
   <div class="report-intro"><div class="eyebrow">HELP YOUR CAMPUS COMMUNITY</div><h2>See a crowd?<br><span>Share an update.</span></h2><p>Your anonymous report helps other students make better decisions about where to go.</p><div class="privacy-note">◇ &nbsp; No name or student ID required.</div></div>
   <div class="report-section"><div class="form-heading"><span class="form-icon">↗</span><div><h2>Report current crowd</h2><p>Submit what you observe right now.</p></div></div>
@@ -68,9 +58,32 @@
    </form><p id="message" class="form-message" role="status"></p>
   </div>
  </section>
- <section class="section-block reports-section"><div class="section-heading"><div><div class="eyebrow">COMMUNITY UPDATES</div><h2>Recent crowd reports</h2><p>Latest updates submitted by students.</p></div></div><div id="reports" class="reports-grid">Loading reports...</div></section>
+ </div>
+ <div class="page-view" id="page-profile" data-page="profile">
+  <section class="profile-hero panel-section"><div class="eyebrow">YOUR CAMPUS COMPANION</div><h2>CampusFlow</h2><p>Campus crowd intelligence, powered by voluntary student updates and transparent estimates.</p><div class="profile-stats"><div><b>4</b><span>Campus zones</span></div><div><b>3</b><span>Crowd levels</span></div><div><b>24/7</b><span>Online access</span></div></div></section>
+  <section class="panel-section profile-info"><h2>About this project</h2><p>CampusFlow helps students understand reported crowd conditions around campus before choosing where to go.</p><h3>How it works</h3><p>Students voluntarily submit crowd reports. Recent reports are shown separately from schedule-based estimates. Forecasts are experimental and should not be treated as verified live crowd sensing.</p><h3>Privacy</h3><p>No student name or student ID is required to submit a crowd report. The prototype does not use face recognition or individual device tracking.</p><h3>Project status</h3><p>CampusFlow is a student project prototype. Historical data is being collected and evaluated before any machine-learning forecast is described as trained or reliable.</p></section>
+ </div>
  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">C</span><span>Campus<span class="brand-accent">Flow</span><small>CAMPUS INTELLIGENCE</small></span></a><p>Built for a smarter, more connected campus.</p><span>© 2026 CampusFlow · Student project prototype</span></footer>
 </main>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
+<script>
+(function(){
+ const buttons=[...document.querySelectorAll('[data-page-link]')];
+ const views=[...document.querySelectorAll('.page-view')];
+ function showPage(name){
+  views.forEach(v=>v.classList.toggle('active',v.dataset.page===name));
+  buttons.forEach(b=>b.classList.toggle('active',b.dataset.pageLink===name));
+  document.body.dataset.currentPage=name;
+  window.scrollTo({top:0,behavior:'instant'});
+  if(name==='explore' && window.campusMapInstance){setTimeout(()=>window.campusMapInstance.invalidateSize(true),150);}
+  if(name==='insights' && window.Chart){setTimeout(()=>{document.querySelectorAll('#page-insights canvas').forEach(c=>{const chart=Chart.getChart(c);if(chart)chart.resize();});},150);}
+  if(name==='report'){setTimeout(()=>document.getElementById('zone')?.focus({preventScroll:true}),100);}
+ }
+ buttons.forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.pageLink)));
+ window.addEventListener('hashchange',()=>{const key=location.hash.replace('#','');if(['home','explore','report','insights','profile'].includes(key))showPage(key);});
+ if(location.hash==='#report')showPage('report');
+})();
+</script>
 </body></html>
