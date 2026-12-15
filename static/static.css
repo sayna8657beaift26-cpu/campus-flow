@@ -36,3 +36,12 @@
  footer{padding-bottom:20px}
 }
 @media(min-width:851px){.mobile-tabbar{display:none!important}}
+
+/* Leaflet map rendering fix */
+#campusMap, .campus-map { width: 100%; height: 430px; min-height: 330px; }
+#campusMap.leaflet-container { background: #142840; overflow: hidden; }
+#campusMap .leaflet-tile { max-width: none !important; max-height: none !important; }
+#campusMap .leaflet-pane img { max-width: none !important; }
+@media (max-width: 700px) {
+  #campusMap, .campus-map { height: 360px; min-height: 300px; }
+}
