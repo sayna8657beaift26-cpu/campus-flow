@@ -1,4 +1,4 @@
-const CACHE_NAME = "campusflow-v1";
+const CACHE_NAME = "campusflow-v3";
 
 const FILES_TO_CACHE = [
     "/",

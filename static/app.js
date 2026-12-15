@@ -302,6 +302,7 @@ function initCampusMap() {
 
     const allPoints = Object.values(CAMPUS_ZONES).map(z => [z.lat, z.lng]);
     campusLeafletMap = L.map(mapElement, { zoomControl: true, scrollWheelZoom: true });
+    window.campusMapInstance = campusLeafletMap;
 
     roadTiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'

@@ -4,8 +4,8 @@
     "description": "Smart Campus Crowd Intelligence System",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#f1f5f9",
-    "theme_color": "#12344d",
+    "background_color": "#081426",
+    "theme_color": "#081426",
     "orientation": "portrait",
     "icons": [
         {
