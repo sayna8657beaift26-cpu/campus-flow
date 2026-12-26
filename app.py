@@ -248,6 +248,197 @@ def get_analytics():
         return jsonify({"error": "Could not load analytics", "details": str(exc)}), 500
 
 
+
+def build_report_analytics(reports):
+    """Build detailed historical analytics using India local time."""
+    hourly = {}
+    zone_hourly = {}
+    weekday_weekend = {
+        "Weekday": {"total": 0, "Low": 0, "Medium": 0, "High": 0},
+        "Weekend": {"total": 0, "Low": 0, "Medium": 0, "High": 0}
+    }
+    day_zone = {}
+
+    for row in reports:
+        zone = row.get("zone")
+        crowd = row.get("crowd")
+        created = parse_created_at(row.get("created_at"))
+        if not created or crowd not in SCORE_MAP:
+            continue
+
+        local = created.astimezone(IST)
+        hour = local.hour
+        day_type = "Weekend" if local.weekday() >= 5 else "Weekday"
+
+        h = hourly.setdefault(str(hour), {"total": 0, "Low": 0, "Medium": 0, "High": 0})
+        h["total"] += 1
+        h[crowd] += 1
+
+        zh_key = f"{zone}_{hour:02d}"
+        zh = zone_hourly.setdefault(
+            zh_key, {"zone": zone, "hour": hour, "total": 0,
+                     "Low": 0, "Medium": 0, "High": 0}
+        )
+        zh["total"] += 1
+        zh[crowd] += 1
+
+        wd = weekday_weekend[day_type]
+        wd["total"] += 1
+        wd[crowd] += 1
+
+        day_name = local.strftime("%A")
+        dz_key = f"{day_name}_{zone}"
+        dz = day_zone.setdefault(
+            dz_key, {"day": day_name, "zone": zone, "total": 0,
+                     "Low": 0, "Medium": 0, "High": 0}
+        )
+        dz["total"] += 1
+        dz[crowd] += 1
+
+    return {
+        "timezone": "Asia/Kolkata",
+        "hourly": [
+            {"hour": int(hour), **values}
+            for hour, values in sorted(hourly.items(), key=lambda item: int(item[0]))
+        ],
+        "zone_hourly": sorted(zone_hourly.values(), key=lambda x: (x["zone"], x["hour"])),
+        "weekday_weekend": weekday_weekend,
+        "day_zone": sorted(day_zone.values(), key=lambda x: (x["day"], x["zone"]))
+    }
+
+
+@app.route("/api/analytics/detailed", methods=["GET"])
+def get_detailed_analytics():
+    """Detailed hourly, zone-wise and weekday/weekend analysis."""
+    try:
+        reports = get_all_reports()
+        return jsonify({
+            "total_reports": len(reports),
+            **build_report_analytics(reports)
+        })
+    except Exception as exc:
+        app.logger.exception("Could not load detailed analytics")
+        return jsonify({"error": "Could not load detailed analytics", "details": str(exc)}), 500
+
+
+def historical_level_for_slot(reports, zone, target, window_minutes=60):
+    """
+    Estimate a future slot from earlier reports for the same zone,
+    weekday and nearby time. Requires observations on at least 2
+    distinct previous dates; this is a transparent heuristic, not ML.
+    """
+    scores = []
+    observed_days = set()
+    target_minute = target.hour * 60 + target.minute
+
+    for row in reports:
+        if row.get("zone") != zone or row.get("crowd") not in SCORE_MAP:
+            continue
+        observed = parse_created_at(row.get("created_at"))
+        if not observed:
+            continue
+        observed = observed.astimezone(IST)
+
+        if observed.date() >= target.date() or observed.weekday() != target.weekday():
+            continue
+
+        observed_minute = observed.hour * 60 + observed.minute
+        gap = abs(observed_minute - target_minute)
+        if min(gap, 1440 - gap) <= window_minutes:
+            scores.append(SCORE_MAP[row["crowd"]])
+            observed_days.add(observed.date())
+
+    if len(observed_days) < 2 or len(scores) < 2:
+        return None
+
+    average = sum(scores) / len(scores)
+    level_number = max(1, min(3, int(round(average))))
+    confidence = "Moderate" if len(observed_days) >= 4 and len(scores) >= 6 else "Low"
+    return {
+        "crowd": LEVEL_MAP[level_number],
+        "source": "Historical reports",
+        "confidence": confidence,
+        "matching_reports": len(scores),
+        "matching_days": len(observed_days),
+        "average_score": round(average, 2)
+    }
+
+
+@app.route("/api/forecast/7-days", methods=["GET"])
+def get_seven_day_forecast():
+    """
+    Return transparent daily time-slot estimates for the next 7 days.
+    Historical data is preferred; existing schedule rules are fallback.
+    """
+    try:
+        reports = get_all_reports()
+        today = datetime.now(IST).date()
+        slots = [9, 12, 14, 16, 19, 22]
+        forecast = []
+
+        for day_offset in range(1, 8):
+            target_date = today + timedelta(days=day_offset)
+            day_entries = []
+
+            for zone in ZONES:
+                zone_entries = []
+                for hour in slots:
+                    target = datetime(
+                        target_date.year, target_date.month, target_date.day,
+                        hour, 0, tzinfo=IST
+                    )
+                    historical = historical_level_for_slot(reports, zone, target)
+
+                    if historical:
+                        estimate = historical
+                    else:
+                        scheduled, reason = schedule_estimate(zone, target)
+                        if scheduled == "Off":
+                            estimate = {
+                                "crowd": "Off", "source": "Schedule fallback",
+                                "confidence": "Low", "matching_reports": 0,
+                                "matching_days": 0, "reason": reason
+                            }
+                        elif scheduled in SCORE_MAP:
+                            estimate = {
+                                "crowd": scheduled, "source": "Schedule fallback",
+                                "confidence": "Low", "matching_reports": 0,
+                                "matching_days": 0, "reason": reason
+                            }
+                        else:
+                            estimate = {
+                                "crowd": "Insufficient data",
+                                "source": "No reliable estimate",
+                                "confidence": "Unavailable",
+                                "matching_reports": 0, "matching_days": 0,
+                                "reason": "Not enough matching historical reports or a defined schedule."
+                            }
+
+                    zone_entries.append({
+                        "time": target.strftime("%I:%M %p"),
+                        "hour": hour,
+                        **estimate
+                    })
+
+                day_entries.append({"zone": zone, "slots": zone_entries})
+
+            forecast.append({
+                "date": target_date.isoformat(),
+                "day": target_date.strftime("%A"),
+                "zones": day_entries
+            })
+
+        return jsonify({
+            "generated_at": datetime.now(IST).isoformat(),
+            "timezone": "Asia/Kolkata",
+            "method": "Historical weekday/time matching with schedule fallback; not a trained ML model.",
+            "forecast": forecast
+        })
+    except Exception as exc:
+        app.logger.exception("Could not generate seven-day forecast")
+        return jsonify({"error": "Could not generate seven-day forecast", "details": str(exc)}), 500
+
+
 @app.route("/service-worker.js")
 def service_worker():
     response = app.send_static_file("service-worker.js")
