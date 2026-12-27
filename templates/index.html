@@ -4,188 +4,1283 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CampusFlow | Campus Intelligence</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='static.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analytics.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='analytics.css') }}">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 </head>
+
 <body>
 
 <header class="topbar app-topbar">
-  <a class="brand" href="#home" data-page-link="home">
-    <span class="brand-mark">C</span>
-    <span>Campus<span class="brand-accent">Flow</span><small>CAMPUS INTELLIGENCE</small></span>
-  </a>
-  <nav class="desktop-nav" aria-label="Main navigation">
-    <button class="nav-link active" type="button" data-page-link="home">Home</button>
-    <button class="nav-link" type="button" data-page-link="explore">Explore</button>
-    <button class="nav-link" type="button" data-page-link="report">Report</button>
-    <button class="nav-link" type="button" data-page-link="insights">Insights</button>
-    <button class="nav-link" type="button" data-page-link="profile">Profile</button>
-  </nav>
-  <span class="topbar-status"><i></i> Student-powered updates</span>
+    <a class="brand" href="#home" data-page-link="home">
+        <span class="brand-mark">C</span>
+        <span>Campus<span class="brand-accent">Flow</span>
+            <small>CAMPUS INTELLIGENCE</small>
+        </span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Main navigation">
+        <button class="nav-link active" type="button" data-page-link="home">Home</button>
+        <button class="nav-link" type="button" data-page-link="explore">Explore</button>
+        <button class="nav-link" type="button" data-page-link="report">Report</button>
+        <button class="nav-link" type="button" data-page-link="insights">Insights</button>
+        <button class="nav-link" type="button" data-page-link="profile">Profile</button>
+    </nav>
+
+    <span class="topbar-status"><i></i> Student-powered updates</span>
 </header>
 
-<main class="shell app-content">
- <div class="page-view active" id="page-home" data-page="home">
- <section class="hero" id="overview">
-  <div class="hero-copy"><div class="eyebrow"><i></i> CHITKARA UNIVERSITY · PUNJAB</div>
-   <h1>Move smarter.<br><span>Beat the crowd.</span></h1>
-   <p>Know what’s happening across campus before you get there. Explore crowd reports, campus zones and estimated trends in one place.</p>
-   <div class="hero-actions"><a class="primary-btn" href="#map">Explore campus <b>↗</b></a><a class="text-btn" href="#report">Share a crowd update →</a></div>
-   <div class="hero-note"><span class="pulse"></span> Student-powered campus updates <em>·</em> Refreshed automatically</div>
-  </div>
-  <div class="hero-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-core"><span>CF</span><small>CAMPUS<br>FLOW</small></div><div class="float-tag tag-one">⌖ &nbsp; 4 campus zones</div><div class="float-tag tag-two">↗ &nbsp; Smarter campus</div></div>
- </section>
- <section class="section-block">
-  <div class="section-heading"><div><div class="eyebrow">CAMPUS AT A GLANCE</div><h2>Campus zones</h2><p>Explore the four tracked areas around campus.</p></div><span class="live-label"><i></i> LIVE REPORT FEED</span></div>
-  <div class="zone-grid">
-   <article class="zone-card zone-tile"><div class="zone-top"><span class="zone-id">ZONE 01</span><span class="zone-symbol">⌖</span></div><h3>Square One</h3><p>Domino’s area</p><div class="zone-foot"><span>Typical peak</span><b>12 PM – 2 PM</b></div></article>
-   <article class="zone-card zone-tile"><div class="zone-top"><span class="zone-id">ZONE 02</span><span class="zone-symbol">⌖</span></div><h3>Alpha Zone</h3><p>Winter weekday rush</p><div class="zone-foot"><span>Typical peak</span><b>12 PM – 2 PM</b></div></article>
-   <article class="zone-card zone-tile"><div class="zone-top"><span class="zone-id">ZONE 03</span><span class="zone-symbol">⌖</span></div><h3>Sportitorium</h3><p>Activity and sports area</p><div class="zone-foot"><span>Typical peak</span><b>12 PM – 4 PM</b></div></article>
-   <article class="zone-card zone-tile"><div class="zone-top"><span class="zone-id">ZONE 04</span><span class="zone-symbol">⌖</span></div><h3>Academic Blocks</h3><p>Martin Luther & Rockefeller</p><div class="zone-foot"><span>Typical peak</span><b>12 PM – 2 PM</b></div></article>
-  </div>
- </section>
- <section class="section-block reports-section"><div class="section-heading"><div><div class="eyebrow">COMMUNITY UPDATES</div><h2>Recent crowd reports</h2><p>Latest updates submitted by students.</p></div></div><div id="reports" class="reports-grid">Loading reports...</div></section>
- </div>
- <div class="page-view" id="page-explore" data-page="explore">
- <section class="panel-section" id="map">
-  <div class="section-heading"><div><div class="eyebrow">EXPLORE LOCATIONS</div><h2>Campus map</h2><p>Select a marker to inspect a zone’s latest crowd information.</p></div><span class="map-badge">INTERACTIVE MAP</span></div>
-  <div class="map-toolbar"><button type="button" id="roadLayerBtn" class="map-layer-btn">Road view</button><button type="button" id="satelliteLayerBtn" class="map-layer-btn active">Satellite view</button><button type="button" id="fitCampusBtn" class="map-layer-btn">Show all zones</button></div>
-  <div id="campusMap" class="campus-map" aria-label="Interactive campus map"></div>
-  <div class="map-legend"><span><i class="legend-dot high"></i> High</span><span><i class="legend-dot medium"></i> Medium</span><span><i class="legend-dot low"></i> Low</span><span><i class="legend-dot off"></i> No estimate</span></div>
-  <p class="map-disclaimer">Crowd information is based on voluntary student reports and schedule-based estimates, not live crowd sensing. Map tiles require an internet connection.</p>
-  <div id="zoneDetails" class="zone-details"><h3>Select a campus location</h3><p>Zone information will appear here.</p></div>
- </section>
- </div>
- <div class="page-view" id="page-insights" data-page="insights">
- <section class="section-block" id="forecast">
-  <div class="section-heading"><div><div class="eyebrow">PLAN AHEAD</div><h2>Smart crowd outlook</h2><p>Schedule-based estimates and experimental future outlooks.</p></div><span class="estimate-badge">ESTIMATES · NOT LIVE SENSING</span></div>
-  <div id="predictions" class="zone-grid">Loading predictions...</div>
- </section>
- <section class="panel-section" id="analytics">
-  <div class="section-heading"><div><div class="eyebrow">CAMPUS PULSE</div><h2>Analytics overview</h2><p>A snapshot of submitted crowd reports.</p></div><span class="map-badge">REPORT INSIGHTS</span></div>
-  <div class="analytics-cards">
-   <div class="analytics-card"><span>Total reports</span><p id="totalReports">0</p><small>All submitted updates</small></div>
-   <div class="analytics-card high"><span>High crowd</span><p id="highReports">0</p><small>High-level reports</small></div>
-   <div class="analytics-card medium"><span>Medium crowd</span><p id="mediumReports">0</p><small>Medium-level reports</small></div>
-   <div class="analytics-card low"><span>Low crowd</span><p id="lowReports">0</p><small>Low-level reports</small></div>
-  </div>
-  <div class="charts-grid"><div class="analytics-chart"><h3>Reports by zone</h3><canvas id="zoneChart"></canvas></div><div class="analytics-chart"><h3>Daily report activity</h3><canvas id="dailyChart"></canvas></div></div>
- </section>
 
-  <section class="panel-section cf-intel" id="historical-insights">
-    <div class="section-heading">
-      <div><div class="eyebrow">CAMPUSFLOW INTELLIGENCE</div><h2>Historical crowd patterns</h2>
-      <p>Analysis of reports already stored in Supabase.</p></div>
-      <span class="cf-data-badge">HISTORICAL DATA</span>
-    </div>
-    <div class="cf-kpis">
-      <article><span>REPORTS ANALYSED</span><strong id="cfTotal">—</strong></article>
-      <article><span>BUSIEST HOUR</span><strong id="cfPeak">—</strong><small id="cfPeakCount"></small></article>
-      <article><span>WEEKDAY REPORTS</span><strong id="cfWeekday">—</strong></article>
-      <article><span>WEEKEND REPORTS</span><strong id="cfWeekend">—</strong></article>
-    </div>
-    <div class="cf-chart-grid">
-      <article class="cf-chart-card"><h3>24-hour crowd activity</h3><canvas id="cfHourlyChart"></canvas></article>
-      <article class="cf-chart-card"><h3>Weekday vs weekend</h3><canvas id="cfWeekChart"></canvas></article>
-    </div>
-    <article class="cf-chart-card cf-wide"><h3>Zone-wise hourly report activity</h3><canvas id="cfZoneHourChart"></canvas></article>
-    <article class="cf-chart-card cf-wide">
-      <div class="cf-chart-title"><h3>Zone × hour activity map</h3><span>Numbers show report count</span></div>
-      <div class="cf-heat-wrap"><div id="cfHeatmap">Loading heatmap…</div></div>
-    </article>
-  </section>
-  <section class="panel-section cf-intel">
-    <div class="section-heading">
-      <div><div class="eyebrow">LOOK AHEAD</div><h2>Next 7 days forecast</h2>
-      <p>Historical weekday/time matching with schedule fallback.</p></div>
-      <span class="cf-data-badge">ESTIMATES · NOT LIVE COUNTS</span>
-    </div>
-    <p class="cf-explainer"><strong>How it works:</strong> Historical estimates are used when enough matching reports exist across previous dates. Otherwise, the app uses its schedule-based estimate or shows insufficient data. This is a transparent heuristic, not a trained ML model.</p>
-    <div id="cfSevenDay" class="cf-seven-day">Loading 7-day forecast…</div>
-  </section>
- </div>
- <div class="page-view" id="page-report" data-page="report">
- <section class="report-layout" id="report">
-  <div class="report-intro"><div class="eyebrow">HELP YOUR CAMPUS COMMUNITY</div><h2>See a crowd?<br><span>Share an update.</span></h2><p>Your anonymous report helps other students make better decisions about where to go.</p><div class="privacy-note">◇ &nbsp; No name or student ID required.</div></div>
-  <div class="report-section"><div class="form-heading"><span class="form-icon">↗</span><div><h2>Report current crowd</h2><p>Submit what you observe right now.</p></div></div>
-   <form id="reportForm">
-    <label for="zone">Campus zone</label><select id="zone" required><option value="">Choose a zone</option><option value="Z01">Z01 · Square One</option><option value="Z02">Z02 · Alpha Zone</option><option value="Z03">Z03 · Sportitorium</option><option value="Z04">Z04 · Academic Blocks</option></select>
-    <label for="crowd">Crowd level</label><select id="crowd" required><option value="">Choose crowd level</option><option value="Low">Low · Easy to move</option><option value="Medium">Medium · Some crowd</option><option value="High">High · Very crowded</option></select>
-    <label for="note">Additional note <span class="optional">OPTIONAL</span></label><input type="text" id="note" maxlength="180" placeholder="Anything useful to share?">
-    <button class="submit-btn" type="submit">Submit crowd report <b>→</b></button>
-   </form><p id="message" class="form-message" role="status"></p>
-  </div>
- </section>
- </div>
- <div class="page-view" id="page-profile" data-page="profile">
-  <section class="profile-hero panel-section"><div class="eyebrow">YOUR CAMPUS COMPANION</div><h2>CampusFlow</h2><p>Campus crowd intelligence, powered by voluntary student updates and transparent estimates.</p><div class="profile-stats"><div><b>4</b><span>Campus zones</span></div><div><b>3</b><span>Crowd levels</span></div><div><b>24/7</b><span>Online access</span></div></div></section>
-  <section class="panel-section profile-info"><h2>About this project</h2><p>CampusFlow helps students understand reported crowd conditions around campus before choosing where to go.</p><h3>How it works</h3><p>Students voluntarily submit crowd reports. Recent reports are shown separately from schedule-based estimates. Forecasts are experimental and should not be treated as verified live crowd sensing.</p><h3>Privacy</h3><p>No student name or student ID is required to submit a crowd report. The prototype does not use face recognition or individual device tracking.</p><h3>Project status</h3><p>CampusFlow is a student project prototype. Historical data is being collected and evaluated before any machine-learning forecast is described as trained or reliable.</p></section>
- </div>
- <footer><a class="brand footer-brand" href="#"><span class="brand-mark">C</span><span>Campus<span class="brand-accent">Flow</span><small>CAMPUS INTELLIGENCE</small></span></a><p>Built for a smarter, more connected campus.</p><span>© 2026 CampusFlow · Student project prototype</span></footer>
+<main class="shell app-content">
+
+<!-- HOME PAGE -->
+
+<div class="page-view active" id="page-home" data-page="home">
+
+    <section class="hero" id="overview">
+
+        <div class="hero-copy">
+            <div class="eyebrow">
+                <i></i> CHITKARA UNIVERSITY · PUNJAB
+            </div>
+
+            <h1>Move smarter.<br><span>Beat the crowd.</span></h1>
+
+            <p>
+                Know what’s happening across campus before you get there.
+                Explore crowd reports, campus zones and estimated trends in one place.
+            </p>
+
+            <div class="hero-actions">
+                <a class="primary-btn" href="#map">Explore campus <b>↗</b></a>
+                <a class="text-btn" href="#report">Share a crowd update →</a>
+            </div>
+
+            <div class="hero-note">
+                <span class="pulse"></span>
+                Student-powered campus updates <em>·</em> Refreshed automatically
+            </div>
+        </div>
+
+        <div class="hero-art">
+            <div class="orb orb-one"></div>
+            <div class="orb orb-two"></div>
+            <div class="orbit orbit-a"></div>
+            <div class="orbit orbit-b"></div>
+
+            <div class="hero-core">
+                <span>CF</span>
+                <small>CAMPUS<br>FLOW</small>
+            </div>
+
+            <div class="float-tag tag-one">⌖ &nbsp; 4 campus zones</div>
+            <div class="float-tag tag-two">↗ &nbsp; Smarter campus</div>
+        </div>
+
+    </section>
+
+
+    <section class="section-block">
+
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">CAMPUS AT A GLANCE</div>
+                <h2>Campus zones</h2>
+                <p>Explore the four tracked areas around campus.</p>
+            </div>
+
+            <span class="live-label"><i></i> LIVE REPORT FEED</span>
+        </div>
+
+        <div class="zone-grid">
+
+            <article class="zone-card zone-tile">
+                <div class="zone-top">
+                    <span class="zone-id">ZONE 01</span>
+                    <span class="zone-symbol">⌖</span>
+                </div>
+                <h3>Square One</h3>
+                <p>Domino’s area</p>
+                <div class="zone-foot">
+                    <span>Typical peak</span>
+                    <b>12 PM – 2 PM</b>
+                </div>
+            </article>
+
+            <article class="zone-card zone-tile">
+                <div class="zone-top">
+                    <span class="zone-id">ZONE 02</span>
+                    <span class="zone-symbol">⌖</span>
+                </div>
+                <h3>Alpha Zone</h3>
+                <p>Winter weekday rush</p>
+                <div class="zone-foot">
+                    <span>Typical peak</span>
+                    <b>12 PM – 2 PM</b>
+                </div>
+            </article>
+
+            <article class="zone-card zone-tile">
+                <div class="zone-top">
+                    <span class="zone-id">ZONE 03</span>
+                    <span class="zone-symbol">⌖</span>
+                </div>
+                <h3>Sportitorium</h3>
+                <p>Activity and sports area</p>
+                <div class="zone-foot">
+                    <span>Typical peak</span>
+                    <b>12 PM – 4 PM</b>
+                </div>
+            </article>
+
+            <article class="zone-card zone-tile">
+                <div class="zone-top">
+                    <span class="zone-id">ZONE 04</span>
+                    <span class="zone-symbol">⌖</span>
+                </div>
+                <h3>Academic Blocks</h3>
+                <p>Martin Luther & Rockefeller</p>
+                <div class="zone-foot">
+                    <span>Typical peak</span>
+                    <b>12 PM – 2 PM</b>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+
+    <section class="section-block reports-section">
+
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">COMMUNITY UPDATES</div>
+                <h2>Recent crowd reports</h2>
+                <p>Latest updates submitted by students.</p>
+            </div>
+        </div>
+
+        <div id="reports" class="reports-grid">
+            Loading reports...
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- EXPLORE PAGE -->
+
+<div class="page-view" id="page-explore" data-page="explore">
+
+    <section class="panel-section" id="map">
+
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">EXPLORE LOCATIONS</div>
+                <h2>Campus map</h2>
+                <p>Select a marker to inspect a zone’s latest crowd information.</p>
+            </div>
+
+            <span class="map-badge">INTERACTIVE MAP</span>
+        </div>
+
+        <div class="map-toolbar">
+            <button type="button" id="roadLayerBtn" class="map-layer-btn">
+                Road view
+            </button>
+
+            <button type="button" id="satelliteLayerBtn" class="map-layer-btn active">
+                Satellite view
+            </button>
+
+            <button type="button" id="fitCampusBtn" class="map-layer-btn">
+                Show all zones
+            </button>
+        </div>
+
+        <div id="campusMap" class="campus-map" aria-label="Interactive campus map"></div>
+
+        <div class="map-legend">
+            <span><i class="legend-dot high"></i> High</span>
+            <span><i class="legend-dot medium"></i> Medium</span>
+            <span><i class="legend-dot low"></i> Low</span>
+            <span><i class="legend-dot off"></i> No estimate</span>
+        </div>
+
+        <p class="map-disclaimer">
+            Crowd information is based on voluntary student reports and
+            schedule-based estimates, not live crowd sensing.
+            Map tiles require an internet connection.
+        </p>
+
+        <div id="zoneDetails" class="zone-details">
+            <h3>Select a campus location</h3>
+            <p>Zone information will appear here.</p>
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- INSIGHTS PAGE -->
+
+<div class="page-view" id="page-insights" data-page="insights">
+
+    <!-- EXISTING CROWD OUTLOOK -->
+
+    <section class="section-block" id="forecast">
+
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">PLAN AHEAD</div>
+                <h2>Smart crowd outlook</h2>
+                <p>Schedule-based estimates and experimental future outlooks.</p>
+            </div>
+
+            <span class="estimate-badge">ESTIMATES · NOT LIVE SENSING</span>
+        </div>
+
+        <div id="predictions" class="zone-grid">
+            Loading predictions...
+        </div>
+
+    </section>
+
+
+    <!-- AI CROWD PREDICTIONS -->
+
+    <section class="panel-section cf-intel" id="cf-ai-dashboard">
+
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">MACHINE LEARNING · RANDOM FOREST</div>
+                <h2>AI Crowd Predictions</h2>
+                <p>Experimental crowd-level forecasts for the next 15 minutes.</p>
+            </div>
+
+            <span class="cf-data-badge">AI POWERED</span>
+        </div>
+
+
+        <!-- AI MODEL INFORMATION -->
+
+        <div class="cf-ai-kpis">
+
+            <article>
+                <span>AI MODEL</span>
+                <strong>Random Forest</strong>
+            </article>
+
+            <article>
+                <span>TRAINING REPORTS</span>
+                <strong id="cfAiReports">Loading...</strong>
+            </article>
+
+            <article>
+                <span>TEST ACCURACY</span>
+                <strong id="cfAiAccuracy">Loading...</strong>
+            </article>
+
+            <article>
+                <span>FORECAST</span>
+                <strong>15 minutes</strong>
+            </article>
+
+        </div>
+
+
+        <!-- ZONE PREDICTIONS -->
+
+        <div id="cfAiZones" class="cf-ai-zones" aria-live="polite">
+            <p class="cf-ai-message">Loading AI predictions...</p>
+        </div>
+
+
+        <!-- REFRESH BUTTON -->
+
+        <div class="cf-ai-actions">
+
+            <span id="cfAiUpdated" class="cf-ai-updated">
+                Waiting for prediction data
+            </span>
+
+            <button type="button" id="cfAiRefresh" class="cf-ai-refresh">
+                Refresh predictions
+            </button>
+
+        </div>
+
+
+        <p class="cf-explainer">
+            <strong>How it works:</strong>
+            CampusFlow uses historical student-submitted reports to train
+            a Random Forest model and estimate crowd levels.
+            These are experimental estimates, not verified live crowd counts.
+            Confidence is the model's probability for its predicted class,
+            not a guarantee of prediction accuracy.
+        </p>
+
+    </section>
+
+
+    <!-- ANALYTICS OVERVIEW -->
+
+    <section class="panel-section" id="analytics">
+
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">CAMPUS PULSE</div>
+                <h2>Analytics overview</h2>
+                <p>A snapshot of submitted crowd reports.</p>
+            </div>
+
+            <span class="map-badge">REPORT INSIGHTS</span>
+        </div>
+
+
+        <div class="analytics-cards">
+
+            <div class="analytics-card">
+                <span>Total reports</span>
+                <p id="totalReports">0</p>
+                <small>All submitted updates</small>
+            </div>
+
+            <div class="analytics-card high">
+                <span>High crowd</span>
+                <p id="highReports">0</p>
+                <small>High-level reports</small>
+            </div>
+
+            <div class="analytics-card medium">
+                <span>Medium crowd</span>
+                <p id="mediumReports">0</p>
+                <small>Medium-level reports</small>
+            </div>
+
+            <div class="analytics-card low">
+                <span>Low crowd</span>
+                <p id="lowReports">0</p>
+                <small>Low-level reports</small>
+            </div>
+
+        </div>
+
+
+        <div class="charts-grid">
+
+            <div class="analytics-chart">
+                <h3>Reports by zone</h3>
+                <canvas id="zoneChart"></canvas>
+            </div>
+
+            <div class="analytics-chart">
+                <h3>Daily report activity</h3>
+                <canvas id="dailyChart"></canvas>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- HISTORICAL INSIGHTS -->
+
+    <section class="panel-section cf-intel" id="historical-insights">
+
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">CAMPUSFLOW INTELLIGENCE</div>
+                <h2>Historical crowd patterns</h2>
+                <p>Analysis of reports already stored in Supabase.</p>
+            </div>
+
+            <span class="cf-data-badge">HISTORICAL DATA</span>
+        </div>
+
+
+        <div class="cf-kpis">
+
+            <article>
+                <span>REPORTS ANALYSED</span>
+                <strong id="cfTotal">—</strong>
+            </article>
+
+            <article>
+                <span>BUSIEST HOUR</span>
+                <strong id="cfPeak">—</strong>
+                <small id="cfPeakCount"></small>
+            </article>
+
+            <article>
+                <span>WEEKDAY REPORTS</span>
+                <strong id="cfWeekday">—</strong>
+            </article>
+
+            <article>
+                <span>WEEKEND REPORTS</span>
+                <strong id="cfWeekend">—</strong>
+            </article>
+
+        </div>
+
+
+        <div class="cf-chart-grid">
+
+            <article class="cf-chart-card">
+                <h3>24-hour crowd activity</h3>
+                <canvas id="cfHourlyChart"></canvas>
+            </article>
+
+            <article class="cf-chart-card">
+                <h3>Weekday vs weekend</h3>
+                <canvas id="cfWeekChart"></canvas>
+            </article>
+
+        </div>
+
+
+        <article class="cf-chart-card cf-wide">
+            <h3>Zone-wise hourly report activity</h3>
+            <canvas id="cfZoneHourChart"></canvas>
+        </article>
+
+
+        <article class="cf-chart-card cf-wide">
+
+            <div class="cf-chart-title">
+                <h3>Zone × hour activity map</h3>
+                <span>Numbers show report count</span>
+            </div>
+
+            <div class="cf-heat-wrap">
+                <div id="cfHeatmap">Loading heatmap…</div>
+            </div>
+
+        </article>
+
+    </section>
+
+
+    <!-- 7 DAY FORECAST -->
+
+    <section class="panel-section cf-intel">
+
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">LOOK AHEAD</div>
+                <h2>Next 7 days forecast</h2>
+                <p>Historical weekday/time matching with schedule fallback.</p>
+            </div>
+
+            <span class="cf-data-badge">ESTIMATES · NOT LIVE COUNTS</span>
+        </div>
+
+        <p class="cf-explainer">
+            <strong>How it works:</strong>
+            Historical estimates are used when enough matching reports exist
+            across previous dates. Otherwise, the app uses its schedule-based
+            estimate or shows insufficient data. This is a transparent
+            heuristic, not a trained ML model.
+        </p>
+
+        <div id="cfSevenDay" class="cf-seven-day">
+            Loading 7-day forecast…
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- REPORT PAGE -->
+
+<div class="page-view" id="page-report" data-page="report">
+
+    <section class="report-layout" id="report">
+
+        <div class="report-intro">
+
+            <div class="eyebrow">HELP YOUR CAMPUS COMMUNITY</div>
+
+            <h2>See a crowd?<br><span>Share an update.</span></h2>
+
+            <p>
+                Your anonymous report helps other students make better
+                decisions about where to go.
+            </p>
+
+            <div class="privacy-note">
+                ◇ &nbsp; No name or student ID required.
+            </div>
+
+        </div>
+
+
+        <div class="report-section">
+
+            <div class="form-heading">
+                <span class="form-icon">↗</span>
+
+                <div>
+                    <h2>Report current crowd</h2>
+                    <p>Submit what you observe right now.</p>
+                </div>
+            </div>
+
+
+            <form id="reportForm">
+
+                <label for="zone">Campus zone</label>
+
+                <select id="zone" required>
+                    <option value="">Choose a zone</option>
+                    <option value="Z01">Z01 · Square One</option>
+                    <option value="Z02">Z02 · Alpha Zone</option>
+                    <option value="Z03">Z03 · Sportitorium</option>
+                    <option value="Z04">Z04 · Academic Blocks</option>
+                </select>
+
+
+                <label for="crowd">Crowd level</label>
+
+                <select id="crowd" required>
+                    <option value="">Choose crowd level</option>
+                    <option value="Low">Low · Easy to move</option>
+                    <option value="Medium">Medium · Some crowd</option>
+                    <option value="High">High · Very crowded</option>
+                </select>
+
+
+                <label for="note">
+                    Additional note
+                    <span class="optional">OPTIONAL</span>
+                </label>
+
+                <input
+                    type="text"
+                    id="note"
+                    maxlength="180"
+                    placeholder="Anything useful to share?"
+                >
+
+                <button class="submit-btn" type="submit">
+                    Submit crowd report <b>→</b>
+                </button>
+
+            </form>
+
+            <p id="message" class="form-message" role="status"></p>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- PROFILE PAGE -->
+
+<div class="page-view" id="page-profile" data-page="profile">
+
+    <section class="profile-hero panel-section">
+
+        <div class="eyebrow">YOUR CAMPUS COMPANION</div>
+
+        <h2>CampusFlow</h2>
+
+        <p>
+            Campus crowd intelligence, powered by voluntary student
+            updates and transparent estimates.
+        </p>
+
+        <div class="profile-stats">
+            <div><b>4</b><span>Campus zones</span></div>
+            <div><b>3</b><span>Crowd levels</span></div>
+            <div><b>24/7</b><span>Online access</span></div>
+        </div>
+
+    </section>
+
+
+    <section class="panel-section profile-info">
+
+        <h2>About this project</h2>
+
+        <p>
+            CampusFlow helps students understand reported crowd conditions
+            around campus before choosing where to go.
+        </p>
+
+        <h3>How it works</h3>
+
+        <p>
+            Students voluntarily submit crowd reports. Recent reports are
+            shown separately from schedule-based estimates. Forecasts are
+            experimental and should not be treated as verified live crowd sensing.
+        </p>
+
+        <h3>Privacy</h3>
+
+        <p>
+            No student name or student ID is required to submit a crowd report.
+            The prototype does not use face recognition or individual device tracking.
+        </p>
+
+        <h3>Project status</h3>
+
+        <p>
+            CampusFlow is a student project prototype. Historical data is
+            being collected and evaluated before any machine-learning
+            forecast is described as trained or reliable.
+        </p>
+
+    </section>
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer>
+
+    <a class="brand footer-brand" href="#">
+        <span class="brand-mark">C</span>
+        <span>
+            Campus<span class="brand-accent">Flow</span>
+            <small>CAMPUS INTELLIGENCE</small>
+        </span>
+    </a>
+
+    <p>Built for a smarter, more connected campus.</p>
+
+    <span>© 2026 CampusFlow · Student project prototype</span>
+
+</footer>
+
 </main>
 </div>
 
+
+<!-- MOBILE NAVIGATION -->
+
 <nav class="mobile-tabbar" aria-label="Mobile navigation">
-  <button class="mobile-tab active" type="button" data-page-link="home"><span class="tab-icon">⌂</span><span>Home</span></button>
-  <button class="mobile-tab" type="button" data-page-link="explore"><span class="tab-icon">⌖</span><span>Explore</span></button>
-  <button class="mobile-tab" type="button" data-page-link="report"><span class="tab-icon">＋</span><span>Report</span></button>
-  <button class="mobile-tab" type="button" data-page-link="insights"><span class="tab-icon">▥</span><span>Insights</span></button>
-  <button class="mobile-tab" type="button" data-page-link="profile"><span class="tab-icon">●</span><span>Profile</span></button>
+
+    <button class="mobile-tab active" type="button" data-page-link="home">
+        <span class="tab-icon">⌂</span>
+        <span>Home</span>
+    </button>
+
+    <button class="mobile-tab" type="button" data-page-link="explore">
+        <span class="tab-icon">⌖</span>
+        <span>Explore</span>
+    </button>
+
+    <button class="mobile-tab" type="button" data-page-link="report">
+        <span class="tab-icon">＋</span>
+        <span>Report</span>
+    </button>
+
+    <button class="mobile-tab" type="button" data-page-link="insights">
+        <span class="tab-icon">▥</span>
+        <span>Insights</span>
+    </button>
+
+    <button class="mobile-tab" type="button" data-page-link="profile">
+        <span class="tab-icon">●</span>
+        <span>Profile</span>
+    </button>
+
 </nav>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+<!-- LIBRARIES AND EXISTING JAVASCRIPT -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin="">
+</script>
+
 <script src="{{ url_for('static', filename='app.js') }}"></script>
+
 <script src="{{ url_for('static', filename='analytics.js') }}"></script>
+
+
+<!-- PAGE NAVIGATION AND AI STYLING -->
+
 <style>
+
 .page-view {
     display: none !important;
 }
+
 .page-view.active {
     display: block !important;
 }
+
+
+/* CAMPUSFLOW AI PREDICTIONS */
+
+.cf-ai-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.cf-ai-kpis article {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid rgba(120,160,220,.16);
+    border-radius: 14px;
+    background: rgba(120,160,220,.055);
+}
+
+.cf-ai-kpis article span {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--muted,#91a3bd);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.cf-ai-kpis article strong {
+    display: block;
+    color: var(--text,#f4f7ff);
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+.cf-ai-zones {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 14px;
+}
+
+.cf-ai-zone {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid rgba(120,160,220,.16);
+    border-radius: 15px;
+    background: rgba(120,160,220,.045);
+}
+
+.cf-ai-zone-top,
+.cf-ai-progress-info,
+.cf-ai-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.cf-ai-zone-name {
+    font-weight: 750;
+}
+
+.cf-ai-zone-id,
+.cf-ai-time {
+    margin-top: 5px;
+    color: var(--muted,#91a3bd);
+    font-size: 11px;
+}
+
+.cf-ai-level {
+    flex: 0 0 auto;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.cf-ai-high {
+    color: #ff8585;
+    background: rgba(255,80,80,.13);
+}
+
+.cf-ai-medium {
+    color: #ffd078;
+    background: rgba(255,180,50,.13);
+}
+
+.cf-ai-low {
+    color: #53dfb0;
+    background: rgba(40,200,150,.13);
+}
+
+.cf-ai-progress-info {
+    margin: 17px 0 8px;
+    color: var(--muted,#91a3bd);
+    font-size: 11px;
+}
+
+.cf-ai-progress {
+    height: 7px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: rgba(140,160,190,.16);
+}
+
+.cf-ai-progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg,#278cff,#39d5c0);
+}
+
+.cf-ai-message {
+    grid-column: 1/-1;
+    color: var(--muted,#91a3bd);
+}
+
+.cf-ai-actions {
+    margin-top: 16px;
+    flex-wrap: wrap;
+}
+
+.cf-ai-updated {
+    color: var(--muted,#91a3bd);
+    font-size: 11px;
+}
+
+.cf-ai-refresh {
+    border: 0;
+    border-radius: 9px;
+    padding: 10px 15px;
+    color: #fff;
+    background: #247cf0;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cf-ai-refresh:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+
+/* MOBILE RESPONSIVE */
+
+@media(max-width:700px) {
+
+    .cf-ai-kpis {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .cf-ai-zones {
+        grid-template-columns: 1fr;
+    }
+
+    .cf-ai-kpis article {
+        padding: 13px;
+    }
+
+    .cf-ai-kpis article strong {
+        font-size: 16px;
+    }
+
+}
+
 </style>
 
+
+<!-- PAGE NAVIGATION JAVASCRIPT -->
+
 <script>
+
 document.addEventListener("DOMContentLoaded", function () {
 
-    const pages = ["home", "explore", "report", "insights", "profile"];
+    const pages = [
+        "home",
+        "explore",
+        "report",
+        "insights",
+        "profile"
+    ];
 
     function openPage(page) {
+
         if (!pages.includes(page)) return;
 
         document.querySelectorAll(".page-view").forEach(section => {
-            section.classList.toggle("active", section.dataset.page === page);
+
+            section.classList.toggle(
+                "active",
+                section.dataset.page === page
+            );
+
         });
 
+
         document.querySelectorAll("[data-page-link]").forEach(button => {
-            button.classList.toggle("active", button.dataset.pageLink === page);
+
+            button.classList.toggle(
+                "active",
+                button.dataset.pageLink === page
+            );
+
         });
+
 
         document.body.dataset.currentPage = page;
 
+
         if (page === "explore" && window.campusLeafletMap) {
-            setTimeout(() => window.campusLeafletMap.invalidateSize(), 200);
+
+            setTimeout(() => {
+                window.campusLeafletMap.invalidateSize();
+            }, 200);
+
         }
 
         window.scrollTo(0, 0);
+
     }
 
+
     document.addEventListener("click", function (event) {
+
         const button = event.target.closest("[data-page-link]");
+
         if (!button) return;
 
         event.preventDefault();
+
         openPage(button.dataset.pageLink);
-        history.replaceState(null, "", "#" + button.dataset.pageLink);
+
+        history.replaceState(
+            null,
+            "",
+            "#" + button.dataset.pageLink
+        );
+
     });
+
 
     window.addEventListener("hashchange", function () {
+
         openPage(location.hash.slice(1) || "home");
+
     });
 
+
     openPage(location.hash.slice(1) || "home");
+
 });
+
 </script>
 
-</body></html>
+
+<!-- AI PREDICTION JAVASCRIPT -->
+
+<script>
+
+(function () {
+
+    const zoneNames = {
+        Z01: "Square One",
+        Z02: "Alpha Zone",
+        Z03: "Sportitorium",
+        Z04: "Academic Blocks"
+    };
+
+
+    function initCampusFlowAI() {
+
+        const box = document.getElementById("cfAiZones");
+        const reports = document.getElementById("cfAiReports");
+        const accuracy = document.getElementById("cfAiAccuracy");
+        const refresh = document.getElementById("cfAiRefresh");
+        const updated = document.getElementById("cfAiUpdated");
+
+
+        if (!box || !reports || !accuracy || !refresh) return;
+
+
+        async function loadAI() {
+
+            refresh.disabled = true;
+            refresh.textContent = "Loading...";
+
+            box.innerHTML =
+                '<p class="cf-ai-message">Loading AI predictions...</p>';
+
+
+            try {
+
+                const response = await fetch(
+                    "/api/ai/predictions",
+                    {
+                        method: "GET",
+                        cache: "no-store"
+                    }
+                );
+
+                const data = await response.json();
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.details ||
+                        data.error ||
+                        "AI API request failed"
+                    );
+
+                }
+
+
+                if (data.status === "insufficient_data") {
+
+                    reports.textContent =
+                        data.training_reports ?? "0";
+
+                    accuracy.textContent = "N/A";
+
+                    box.innerHTML = "";
+
+                    const p = document.createElement("p");
+
+                    p.className = "cf-ai-message";
+
+                    p.textContent =
+                        data.message ||
+                        "More historical reports are required.";
+
+                    box.appendChild(p);
+
+                    updated.textContent =
+                        "Not enough training data";
+
+                    return;
+
+                }
+
+
+                const model = data.model || {};
+
+
+                reports.textContent =
+                    model.training_reports ?? "—";
+
+
+                accuracy.textContent =
+                    model.accuracy == null
+                    ? "N/A"
+                    : Number(model.accuracy).toFixed(2) + "%";
+
+
+                box.innerHTML = "";
+
+
+                (data.predictions || []).forEach(item => {
+
+                    const levelName =
+                        item.predicted_crowd || "Unknown";
+
+
+                    const confidence = Math.max(
+                        0,
+                        Math.min(
+                            100,
+                            Number(item.confidence) || 0
+                        )
+                    );
+
+
+                    const card = document.createElement("article");
+
+                    card.className = "cf-ai-zone";
+
+
+                    const top = document.createElement("div");
+
+                    top.className = "cf-ai-zone-top";
+
+
+                    const titleWrap = document.createElement("div");
+
+
+                    const title = document.createElement("div");
+
+                    title.className = "cf-ai-zone-name";
+
+                    title.textContent =
+                        zoneNames[item.zone] ||
+                        item.zone ||
+                        "Campus zone";
+
+
+                    const id = document.createElement("div");
+
+                    id.className = "cf-ai-zone-id";
+
+                    id.textContent = item.zone || "";
+
+
+                    titleWrap.append(title, id);
+
+
+                    const badge = document.createElement("span");
+
+                    badge.className =
+                        "cf-ai-level " +
+                        (
+                            levelName === "High"
+                            ? "cf-ai-high"
+                            : levelName === "Medium"
+                            ? "cf-ai-medium"
+                            : "cf-ai-low"
+                        );
+
+                    badge.textContent = levelName;
+
+
+                    top.append(titleWrap, badge);
+
+
+                    const info = document.createElement("div");
+
+                    info.className = "cf-ai-progress-info";
+
+
+                    const label = document.createElement("span");
+
+                    label.textContent = "Model confidence";
+
+
+                    const value = document.createElement("strong");
+
+                    value.textContent =
+                        confidence.toFixed(1) + "%";
+
+
+                    info.append(label, value);
+
+
+                    const track = document.createElement("div");
+
+                    track.className = "cf-ai-progress";
+
+
+                    const fill = document.createElement("div");
+
+                    fill.className = "cf-ai-progress-fill";
+
+                    fill.style.width = confidence + "%";
+
+
+                    track.appendChild(fill);
+
+
+                    const time = document.createElement("div");
+
+                    time.className = "cf-ai-time";
+
+                    time.textContent =
+                        "Forecast time: " +
+                        (
+                            item.target_time ||
+                            "15 minutes ahead"
+                        );
+
+
+                    card.append(
+                        top,
+                        info,
+                        track,
+                        time
+                    );
+
+
+                    box.appendChild(card);
+
+                });
+
+
+                if (
+                    !data.predictions ||
+                    !data.predictions.length
+                ) {
+
+                    box.innerHTML =
+                        '<p class="cf-ai-message">No predictions are available yet.</p>';
+
+                }
+
+
+                updated.textContent =
+                    "Updated " +
+                    new Date().toLocaleTimeString(
+                        [],
+                        {
+                            hour: "2-digit",
+                            minute: "2-digit"
+                        }
+                    );
+
+            }
+
+
+            catch (err) {
+
+                console.error("CampusFlow AI:", err);
+
+                box.innerHTML =
+                    '<p class="cf-ai-message">Unable to load AI predictions. Please try again.</p>';
+
+                reports.textContent = "Unavailable";
+
+                accuracy.textContent = "Unavailable";
+
+                updated.textContent =
+                    "Prediction service unavailable";
+
+            }
+
+
+            finally {
+
+                refresh.disabled = false;
+
+                refresh.textContent = "Refresh predictions";
+
+            }
+
+        }
+
+
+        refresh.addEventListener("click", loadAI);
+
+        loadAI();
+
+    }
+
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            initCampusFlowAI
+        );
+
+    } else {
+
+        initCampusFlowAI();
+
+    }
+
+})();
+
+</script>
+
+
+</body>
+</html>
