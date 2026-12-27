@@ -5,18 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CampusFlow | Campus Intelligence</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='static.css') }}">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="{{ url_for('static', filename='analytics.css') }}">
 </head>
 <body>
 
 <header class="topbar app-topbar">
-  <a class="brand" href="#home" data-page-link="home"><span class="brand-mark">C</span><span>Campus<span class="brand-accent">Flow</span><small>CAMPUS INTELLIGENCE</small></span></a>
+  <a class="brand" href="#home" data-page-link="home">
+    <span class="brand-mark">C</span>
+    <span>Campus<span class="brand-accent">Flow</span><small>CAMPUS INTELLIGENCE</small></span>
+  </a>
   <nav class="desktop-nav" aria-label="Main navigation">
-    <button class="nav-link active" data-page-link="home">Home</button>
-    <button class="nav-link" data-page-link="explore">Explore</button>
-    <button class="nav-link" data-page-link="report">Report</button>
-    <button class="nav-link" data-page-link="insights">Insights</button>
-    <button class="nav-link" data-page-link="profile">Profile</button>
+    <button class="nav-link active" type="button" data-page-link="home">Home</button>
+    <button class="nav-link" type="button" data-page-link="explore">Explore</button>
+    <button class="nav-link" type="button" data-page-link="report">Report</button>
+    <button class="nav-link" type="button" data-page-link="insights">Insights</button>
+    <button class="nav-link" type="button" data-page-link="profile">Profile</button>
   </nav>
   <span class="topbar-status"><i></i> Student-powered updates</span>
 </header>
@@ -27,7 +30,7 @@
   <div class="hero-copy"><div class="eyebrow"><i></i> CHITKARA UNIVERSITY · PUNJAB</div>
    <h1>Move smarter.<br><span>Beat the crowd.</span></h1>
    <p>Know what’s happening across campus before you get there. Explore crowd reports, campus zones and estimated trends in one place.</p>
-   <div class="hero-actions"><a class="primary-btn" href="#explore" data-page-link="explore">Explore campus <b>↗</b></a><a class="text-btn" href="#report" data-page-link="report">Share a crowd update →</a></div>
+   <div class="hero-actions"><a class="primary-btn" href="#map">Explore campus <b>↗</b></a><a class="text-btn" href="#report">Share a crowd update →</a></div>
    <div class="hero-note"><span class="pulse"></span> Student-powered campus updates <em>·</em> Refreshed automatically</div>
   </div>
   <div class="hero-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-core"><span>CF</span><small>CAMPUS<br>FLOW</small></div><div class="float-tag tag-one">⌖ &nbsp; 4 campus zones</div><div class="float-tag tag-two">↗ &nbsp; Smarter campus</div></div>
@@ -68,6 +71,38 @@
   </div>
   <div class="charts-grid"><div class="analytics-chart"><h3>Reports by zone</h3><canvas id="zoneChart"></canvas></div><div class="analytics-chart"><h3>Daily report activity</h3><canvas id="dailyChart"></canvas></div></div>
  </section>
+
+  <section class="panel-section cf-intel" id="historical-insights">
+    <div class="section-heading">
+      <div><div class="eyebrow">CAMPUSFLOW INTELLIGENCE</div><h2>Historical crowd patterns</h2>
+      <p>Analysis of reports already stored in Supabase.</p></div>
+      <span class="cf-data-badge">HISTORICAL DATA</span>
+    </div>
+    <div class="cf-kpis">
+      <article><span>REPORTS ANALYSED</span><strong id="cfTotal">—</strong></article>
+      <article><span>BUSIEST HOUR</span><strong id="cfPeak">—</strong><small id="cfPeakCount"></small></article>
+      <article><span>WEEKDAY REPORTS</span><strong id="cfWeekday">—</strong></article>
+      <article><span>WEEKEND REPORTS</span><strong id="cfWeekend">—</strong></article>
+    </div>
+    <div class="cf-chart-grid">
+      <article class="cf-chart-card"><h3>24-hour crowd activity</h3><canvas id="cfHourlyChart"></canvas></article>
+      <article class="cf-chart-card"><h3>Weekday vs weekend</h3><canvas id="cfWeekChart"></canvas></article>
+    </div>
+    <article class="cf-chart-card cf-wide"><h3>Zone-wise hourly report activity</h3><canvas id="cfZoneHourChart"></canvas></article>
+    <article class="cf-chart-card cf-wide">
+      <div class="cf-chart-title"><h3>Zone × hour activity map</h3><span>Numbers show report count</span></div>
+      <div class="cf-heat-wrap"><div id="cfHeatmap">Loading heatmap…</div></div>
+    </article>
+  </section>
+  <section class="panel-section cf-intel">
+    <div class="section-heading">
+      <div><div class="eyebrow">LOOK AHEAD</div><h2>Next 7 days forecast</h2>
+      <p>Historical weekday/time matching with schedule fallback.</p></div>
+      <span class="cf-data-badge">ESTIMATES · NOT LIVE COUNTS</span>
+    </div>
+    <p class="cf-explainer"><strong>How it works:</strong> Historical estimates are used when enough matching reports exist across previous dates. Otherwise, the app uses its schedule-based estimate or shows insufficient data. This is a transparent heuristic, not a trained ML model.</p>
+    <div id="cfSevenDay" class="cf-seven-day">Loading 7-day forecast…</div>
+  </section>
  </div>
  <div class="page-view" id="page-report" data-page="report">
  <section class="report-layout" id="report">
@@ -88,26 +123,7 @@
  </div>
  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">C</span><span>Campus<span class="brand-accent">Flow</span><small>CAMPUS INTELLIGENCE</small></span></a><p>Built for a smarter, more connected campus.</p><span>© 2026 CampusFlow · Student project prototype</span></footer>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="{{ url_for('static', filename='app.js') }}"></script>
-<script>
-(function(){
- const buttons=[...document.querySelectorAll('[data-page-link]')];
- const views=[...document.querySelectorAll('.page-view')];
- function showPage(name){
-  views.forEach(v=>v.classList.toggle('active',v.dataset.page===name));
-  buttons.forEach(b=>b.classList.toggle('active',b.dataset.pageLink===name));
-  document.body.dataset.currentPage=name;
-  window.scrollTo({top:0,behavior:'instant'});
-  if(name==='explore' && window.campusMapInstance){setTimeout(()=>window.campusMapInstance.invalidateSize(true),150);}
-  if(name==='insights' && window.Chart){setTimeout(()=>{document.querySelectorAll('#page-insights canvas').forEach(c=>{const chart=Chart.getChart(c);if(chart)chart.resize();});},150);}
-  if(name==='report'){setTimeout(()=>document.getElementById('zone')?.focus({preventScroll:true}),100);}
- }
- buttons.forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.pageLink)));
- window.addEventListener('hashchange',()=>{const key=location.hash.replace('#','');if(['home','explore','report','insights','profile'].includes(key))showPage(key);});
- if(location.hash==='#report')showPage('report');
-})();
-</script>
+</div>
 
 <nav class="mobile-tabbar" aria-label="Mobile navigation">
   <button class="mobile-tab active" type="button" data-page-link="home"><span class="tab-icon">⌂</span><span>Home</span></button>
@@ -116,5 +132,9 @@
   <button class="mobile-tab" type="button" data-page-link="insights"><span class="tab-icon">▥</span><span>Insights</span></button>
   <button class="mobile-tab" type="button" data-page-link="profile"><span class="tab-icon">●</span><span>Profile</span></button>
 </nav>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+<script src="{{ url_for('static', filename='analytics.js') }}"></script>
 
 </body></html>
