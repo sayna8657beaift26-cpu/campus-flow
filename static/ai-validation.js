@@ -1,4 +1,4 @@
-/* CampusFlow - Shared Prediction vs Actual Dashboard */
+/* CampusFlow - Prediction vs Actual */
 
 (() => {
     'use strict';
@@ -13,14 +13,15 @@
     let refreshInProgress = false;
 
     // HTML safety
-    const escapeHTML = value =>
-        String(value ?? '').replace(/[&<>"']/g, ch => ({
+    function escapeHTML(value) {
+        return String(value ?? '').replace(/[&<>"']/g, ch => ({
             '&': '&amp;',
             '<': '&lt;',
             '>': '&gt;',
             '"': '&quot;',
             "'": '&#39;'
         }[ch]));
+    }
 
     // API request
     async function getJSON(url, options = {}) {
@@ -59,21 +60,29 @@
         const now = new Date();
         const cycleMs = 15 * 60 * 1000;
 
-        // Same target timestamp for all refreshes in this cycle
-        const targetAt = new Date(
-            (Math.floor(now.getTime() / cycleMs) + 1) * cycleMs
-        ).toISOString();
+        const cycleStart = Math.floor(now.getTime() / cycleMs);
 
         const predictionTime = new Date(
-            Math.floor(now.getTime() / cycleMs) * cycleMs
+            cycleStart * cycleMs
+        ).toISOString();
+
+        const targetAt = new Date(
+            (cycleStart + 1) * cycleMs
         ).toISOString();
 
         for (const item of predictions) {
 
-            if (!item.zone || !item.predicted_crowd) continue;
+            if (
+                !item.zone ||
+                !item.predicted_crowd ||
+                !ZONE_NAMES[item.zone]
+            ) {
+                continue;
+            }
 
             await getJSON('/api/ai/validation/predictions', {
                 method: 'POST',
+
                 body: JSON.stringify({
                     zone: item.zone,
                     predicted_crowd: item.predicted_crowd,
@@ -100,6 +109,7 @@
         if (!anchor) return null;
 
         panel = document.createElement('section');
+
         panel.id = 'cf-ai-validation-panel';
         panel.className = 'panel-section cf-intel';
 
@@ -117,110 +127,173 @@
         return panel;
     }
 
+    // Get only latest prediction for each zone
+    function getLatestFour(predictions) {
+
+        const latestByZone = {};
+
+        predictions.forEach(row => {
+
+            if (!ZONE_NAMES[row.zone]) return;
+
+            const existing = latestByZone[row.zone];
+
+            const currentTime = new Date(
+                row.target_at || row.predicted_at
+            ).getTime();
+
+            const existingTime = existing
+                ? new Date(
+                    existing.target_at || existing.predicted_at
+                  ).getTime()
+                : 0;
+
+            if (!existing || currentTime > existingTime) {
+                latestByZone[row.zone] = row;
+            }
+        });
+
+        // Always keep a fixed zone order
+        return ['Z01', 'Z02', 'Z03', 'Z04']
+            .map(zone => latestByZone[zone])
+            .filter(Boolean);
+    }
+
+    // Build one prediction card
+    function createCard(row) {
+
+        const zoneName = ZONE_NAMES[row.zone];
+
+        let badge = 'PENDING';
+        let status = 'Waiting for report';
+
+        if (row.status === 'checked') {
+
+            badge = row.correct ? 'MATCH' : 'MISMATCH';
+
+            status = `Actual: ${escapeHTML(
+                row.actual_crowd || 'Unknown'
+            )}`;
+
+        } else if (row.status === 'no-report') {
+
+            badge = 'NO REPORT';
+            status = 'No matching student report';
+        }
+
+        const target = row.target_at
+            ? new Date(row.target_at).toLocaleString('en-IN', {
+                dateStyle: 'medium',
+                timeStyle: 'short'
+            })
+            : '—';
+
+        return `
+            <article style="
+                padding:14px;
+                border:1px solid #29415d;
+                border-radius:10px;
+                background:#11263d;
+            ">
+
+                <div style="
+                    display:flex;
+                    justify-content:space-between;
+                    align-items:center;
+                    gap:8px;
+                ">
+
+                    <strong>
+                        ${escapeHTML(zoneName)}
+                    </strong>
+
+                    <small>${badge}</small>
+
+                </div>
+
+                <p style="
+                    margin:10px 0 5px;
+                    color:#b9cce0;
+                    font-size:13px;
+                ">
+                    AI Prediction:
+                    <strong>
+                        ${escapeHTML(row.predicted_crowd)}
+                    </strong>
+                </p>
+
+                <p style="
+                    margin:5px 0;
+                    color:#b9cce0;
+                    font-size:12px;
+                ">
+                    ${status}
+                </p>
+
+                <small style="color:#829bb5;">
+                    Target: ${escapeHTML(target)}
+                </small>
+
+            </article>
+        `;
+    }
+
     // Refresh dashboard
     async function refreshDashboard() {
 
         if (refreshInProgress) return;
 
         const panel = ensurePanel();
+
         if (!panel) return;
 
         refreshInProgress = true;
 
         panel.innerHTML = `
             <p style="color:#a9bfd5">
-                Updating prediction validation...
+                Updating predictions...
             </p>
         `;
 
         try {
 
+            // Save current predictions
             await capturePredictions();
 
+            // Get database statistics
             const data = await getJSON(
                 '/api/ai/validation/stats'
             );
 
-            const rate = data.match_rate == null
-                ? '—'
-                : `${data.match_rate}%`;
+            // Only latest prediction of each zone
+            const latestPredictions = getLatestFour(
+                data.predictions || []
+            );
 
-            const cards = (data.predictions || [])
-                .slice(0, 12)
-                .map(row => {
+            // Calculate metrics using only these four
+            const checked = latestPredictions.filter(
+                row => row.status === 'checked'
+            ).length;
 
-                    const status = row.status === 'checked'
-                        ? `Actual: ${escapeHTML(row.actual_crowd)} · ${
-                            row.correct ? 'Match' : 'Different'
-                          }`
-                        : row.status === 'no-report'
-                            ? 'No matching student report'
-                            : 'Waiting for reports';
+            const correct = latestPredictions.filter(
+                row => row.status === 'checked' && row.correct
+            ).length;
 
-                    const badge = row.status === 'checked'
-                        ? (row.correct ? 'MATCH' : 'MISMATCH')
-                        : row.status === 'no-report'
-                            ? 'NO REPORT'
-                            : 'PENDING';
+            const pending = latestPredictions.filter(
+                row => row.status === 'pending'
+            ).length;
 
-                    const target = row.target_at
-                        ? new Date(row.target_at).toLocaleString(
-                            'en-IN',
-                            {
-                                dateStyle: 'medium',
-                                timeStyle: 'short'
-                            }
-                        )
-                        : '—';
+            const noReport = latestPredictions.filter(
+                row => row.status === 'no-report'
+            ).length;
 
-                    return `
-                        <article style="
-                            padding:13px;
-                            border:1px solid #29415d;
-                            border-radius:10px;
-                            background:#11263d;
-                        ">
+            const matchRate = checked > 0
+                ? ((correct / checked) * 100).toFixed(1) + '%'
+                : '—';
 
-                            <div style="
-                                display:flex;
-                                justify-content:space-between;
-                                gap:8px;
-                            ">
-                                <strong>
-                                    ${escapeHTML(
-                                        ZONE_NAMES[row.zone] || row.zone
-                                    )}
-                                </strong>
-
-                                <small>${badge}</small>
-                            </div>
-
-                            <p style="
-                                margin:9px 0 4px;
-                                color:#b9cce0;
-                                font-size:13px;
-                            ">
-                                AI prediction:
-                                <strong>
-                                    ${escapeHTML(row.predicted_crowd)}
-                                </strong>
-                            </p>
-
-                            <p style="
-                                margin:4px 0;
-                                color:#b9cce0;
-                                font-size:12px;
-                            ">
-                                ${status}
-                            </p>
-
-                            <small style="color:#829bb5;">
-                                Target: ${escapeHTML(target)}
-                            </small>
-
-                        </article>
-                    `;
-                })
+            // Exactly four zone cards
+            const cards = latestPredictions
+                .map(createCard)
                 .join('');
 
             panel.innerHTML = `
@@ -244,7 +317,10 @@
                             MODEL PERFORMANCE
                         </div>
 
-                        <h2 style="margin:5px 0;font-size:22px;">
+                        <h2 style="
+                            margin:5px 0;
+                            font-size:22px;
+                        ">
                             Prediction vs Actual
                         </h2>
 
@@ -253,7 +329,7 @@
                             color:#a9bfd5;
                             font-size:12px;
                         ">
-                            Shared validation history stored in Supabase.
+                            Latest AI prediction for each campus zone.
                         </p>
 
                     </div>
@@ -262,7 +338,7 @@
                         id="cfAiValidationRefresh"
                         type="button"
                         style="
-                            padding:9px 13px;
+                            padding:9px 15px;
                             border:1px solid #42617f;
                             border-radius:20px;
                             background:#132b44;
@@ -277,7 +353,8 @@
 
                 <div style="
                     display:grid;
-                    grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+                    grid-template-columns:
+                    repeat(auto-fit,minmax(130px,1fr));
                     gap:10px;
                     margin:18px 0;
                 ">
@@ -285,36 +362,35 @@
                     <div class="validation-card">
                         <small>Total predictions</small>
                         <div style="font-size:25px;font-weight:700;">
-                            ${data.total_predictions ?? 0}
+                            ${latestPredictions.length}
                         </div>
                     </div>
 
                     <div class="validation-card">
                         <small>Checked</small>
                         <div style="font-size:25px;font-weight:700;">
-                            ${data.checked ?? 0}
+                            ${checked}
                         </div>
                     </div>
 
                     <div class="validation-card">
                         <small>Correct</small>
                         <div style="font-size:25px;font-weight:700;">
-                            ${data.correct ?? 0}
+                            ${correct}
                         </div>
                     </div>
 
                     <div class="validation-card">
                         <small>Reported match rate</small>
                         <div style="font-size:25px;font-weight:700;">
-                            ${rate}
+                            ${matchRate}
                         </div>
                     </div>
 
                     <div class="validation-card">
                         <small>Pending / no report</small>
                         <div style="font-size:25px;font-weight:700;">
-                            ${data.pending ?? 0} /
-                            ${data.no_report ?? 0}
+                            ${pending} / ${noReport}
                         </div>
                     </div>
 
@@ -322,13 +398,16 @@
 
                 <div style="
                     display:grid;
-                    grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+                    grid-template-columns:
+                    repeat(auto-fit,minmax(210px,1fr));
                     gap:10px;
                 ">
+
                     ${
                         cards ||
-                        '<p style="color:#a9bfd5">Waiting for the first AI forecast...</p>'
+                        '<p style="color:#a9bfd5">No predictions available yet.</p>'
                     }
+
                 </div>
 
                 <p style="
@@ -337,8 +416,10 @@
                     font-size:10px;
                     line-height:1.5;
                 ">
-                    ${escapeHTML(data.note || '')}
+                    Match rate is based on student-submitted reports.
+                    These reports are not verified ground truth.
                 </p>
+
             `;
 
             document
@@ -348,6 +429,7 @@
         } catch (error) {
 
             panel.innerHTML = `
+
                 <h2>Prediction vs Actual</h2>
 
                 <p style="color:#ffb7b7">
@@ -361,6 +443,7 @@
                 >
                     Try again
                 </button>
+
             `;
 
             document
@@ -368,6 +451,7 @@
                 ?.addEventListener('click', refreshDashboard);
 
         } finally {
+
             refreshInProgress = false;
         }
     }
@@ -377,7 +461,7 @@
 
         refreshDashboard();
 
-        // Automatic refresh every 5 minutes
+        // Refresh dashboard every five minutes
         window.setInterval(
             refreshDashboard,
             5 * 60 * 1000
