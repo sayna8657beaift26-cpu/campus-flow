@@ -77,15 +77,11 @@ function injectHeatmapDialog() {
   document.body.appendChild(dialog);
   dialog.querySelector(".cf-dialog-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
-}
-
-function drawChart(function drawChart(id, type, labels, datasets, stacked = false) {
+}function drawChart(id, type, labels, datasets, stacked = false) {
   const canvas = $(id);
   if (!canvas || !window.Chart) return;
 
   if (chartRefs[id]) chartRefs[id].destroy();
-
-  const isMobile = window.innerWidth <= 600;
 
   chartRefs[id] = new Chart(canvas, {
     type,
@@ -93,46 +89,23 @@ function drawChart(function drawChart(id, type, labels, datasets, stacked = fals
     options: {
       responsive: true,
       maintainAspectRatio: false,
-
-      layout: {
-        padding: {
-          top: 8,
-          bottom: 4,
-          left: 2,
-          right: 8
-        }
-      },
-
       plugins: {
         legend: {
-          position: "bottom",
-          align: "center",
           labels: {
             color: "#a9bdd2",
-            font: {
-              size: isMobile ? 9 : 11
-            },
-            boxWidth: isMobile ? 8 : 12,
-            boxHeight: 8,
-            padding: isMobile ? 10 : 16,
-            usePointStyle: true
+            font: { size: 10 },
+            boxWidth: 10
           }
         }
       },
-
       scales: {
         x: {
           stacked,
           ticks: {
             color: "#91a7bf",
-            font: { size: isMobile ? 8 : 10 },
-            maxRotation: 45,
-            minRotation: 0,
-            autoSkip: true
+            font: { size: 9 }
           },
-          grid: {
-            color: "rgba(160,190,220,.07)"
-          }
+          grid: { color: "rgba(160,190,220,.07)" }
         },
         y: {
           stacked,
@@ -140,16 +113,17 @@ function drawChart(function drawChart(id, type, labels, datasets, stacked = fals
           ticks: {
             color: "#91a7bf",
             precision: 0,
-            font: { size: isMobile ? 8 : 10 }
+            font: { size: 9 }
           },
-          grid: {
-            color: "rgba(160,190,220,.07)"
-          }
+          grid: { color: "rgba(160,190,220,.07)" }
         }
       }
     }
   });
-}) {
+}
+
+
+         {
   const canvas = $(id);
   if (!canvas || !window.Chart) return;
   if (chartRefs[id]) chartRefs[id].destroy();
