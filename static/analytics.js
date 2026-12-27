@@ -1,618 +1,661 @@
 (() => {
-"use strict";
+    "use strict";
 
-/* =========================================
-   CAMPUSFLOW ADVANCED ANALYTICS
-========================================= */
+    const $ = id => document.getElementById(id);
 
-const $ = id => document.getElementById(id);
+    const chartRefs = {};
 
-const chartRefs = {};
+    const zones = ["Z01", "Z02", "Z03", "Z04"];
 
-const zones = ["Z01", "Z02", "Z03", "Z04"];
+    const fmtHour = value => {
+        const h = Number(value);
+        return `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;
+    };
 
-const zoneNames = {
-    Z01: "Square One",
-    Z02: "Alpha Zone",
-    Z03: "Sportitorium",
-    Z04: "Academic Blocks"
-};
+    async function getJSON(url) {
+        const response = await fetch(url, {
+            headers: {
+                Accept: "application/json"
+            }
+        });
 
-const fmtHour = value => {
-    const h = Number(value);
-    return `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;
-};
-
-
-/* =========================================
-   API REQUEST
-========================================= */
-
-async function getJSON(url) {
-
-    const response = await fetch(url, {
-        headers: {
-            Accept: "application/json"
+        if (!response.ok) {
+            throw new Error(`${url}: ${response.status}`);
         }
-    });
 
-    if (!response.ok) {
-        throw new Error(`${url}: ${response.status}`);
+        return response.json();
     }
 
-    return response.json();
-}
+    // ==========================================
+    // CHART DESIGN - TITLES ABOVE, LEGENDS BELOW
+    // ==========================================
 
+    function drawChart(id, type, labels, datasets, stacked = false) {
 
-/* =========================================
-   CHART CONFIGURATION
-========================================= */
+        const canvas = $(id);
 
-function drawChart(id, type, labels, datasets, stacked = false) {
+        if (!canvas || !window.Chart) return;
 
-    const canvas = $(id);
+        if (chartRefs[id]) {
+            chartRefs[id].destroy();
+        }
 
-    if (!canvas || !window.Chart) return;
+        chartRefs[id] = new Chart(canvas, {
 
-    if (chartRefs[id]) {
-        chartRefs[id].destroy();
-    }
+            type: type,
 
-    chartRefs[id] = new Chart(canvas, {
-
-        type: type,
-
-        data: {
-            labels: labels,
-            datasets: datasets
-        },
-
-        options: {
-
-            responsive: true,
-            maintainAspectRatio: false,
-
-            layout: {
-                padding: {
-                    top: 8,
-                    bottom: 4,
-                    left: 4,
-                    right: 8
-                }
+            data: {
+                labels: labels,
+                datasets: datasets
             },
 
-            plugins: {
+            options: {
 
-                legend: {
+                responsive: true,
 
-                    display: true,
+                maintainAspectRatio: false,
 
-                    position: "top",
-
-                    align: "start",
-
-                    labels: {
-                        color: "#a9bdd2",
-
-                        font: {
-                            size: 11,
-                            weight: "600"
-                        },
-
-                        boxWidth: 9,
-                        boxHeight: 9,
-
-                        padding: 12,
-
-                        usePointStyle: true
+                layout: {
+                    padding: {
+                        top: 8,
+                        bottom: 5,
+                        left: 4,
+                        right: 4
                     }
                 },
 
-                tooltip: {
-                    enabled: true
-                }
-            },
+                plugins: {
 
-            scales: {
+                    legend: {
 
-                x: {
+                        display: true,
 
-                    stacked: stacked,
+                        position: "bottom",
 
-                    ticks: {
-                        color: "#91a7bf",
+                        align: "center",
 
-                        font: {
-                            size: 9
-                        },
+                        labels: {
 
-                        maxRotation: 35,
-                        minRotation: 0,
+                            color: "#a9bdd2",
 
-                        autoSkip: true
-                    },
+                            padding: 18,
 
-                    grid: {
-                        color: "rgba(160,190,220,.06)"
-                    }
-                },
+                            boxWidth: 10,
 
-                y: {
+                            boxHeight: 10,
 
-                    stacked: stacked,
+                            usePointStyle: true,
 
-                    beginAtZero: true,
+                            pointStyle: "circle",
 
-                    ticks: {
-                        color: "#91a7bf",
-
-                        precision: 0,
-
-                        font: {
-                            size: 9
+                            font: {
+                                size: 11,
+                                weight: "600"
+                            }
                         }
                     },
 
-                    grid: {
-                        color: "rgba(160,190,220,.07)"
+                    tooltip: {
+                        enabled: true
+                    }
+                },
+
+                scales: {
+
+                    x: {
+
+                        stacked: stacked,
+
+                        ticks: {
+                            color: "#91a7bf",
+
+                            font: {
+                                size: 10
+                            }
+                        },
+
+                        grid: {
+                            color: "rgba(160,190,220,.07)"
+                        }
+                    },
+
+                    y: {
+
+                        stacked: stacked,
+
+                        beginAtZero: true,
+
+                        ticks: {
+
+                            color: "#91a7bf",
+
+                            precision: 0,
+
+                            font: {
+                                size: 10
+                            }
+                        },
+
+                        grid: {
+                            color: "rgba(160,190,220,.07)"
+                        }
                     }
                 }
             }
-        }
-    });
-}
+        });
+    }
 
 
-/* =========================================
-   HISTORICAL HEATMAP
-========================================= */
+    // ==========================================
+    // ZONE x HOUR HEATMAP
+    // ==========================================
 
-function renderHeatmap(rows) {
+    function renderHeatmap(rows) {
 
-    const box = $("cfHeatmap");
+        const box = $("cfHeatmap");
 
-    if (!box) return;
+        if (!box) return;
 
-    const max = Math.max(
-        1,
-        ...rows.map(row => Number(row.total) || 0)
-    );
-
-    let table = `
-        <table class="cf-heat">
-            <thead>
-                <tr>
-                    <th>ZONE</th>
-                    ${Array.from(
-                        { length: 24 },
-                        (_, hour) => `<th>${hour}</th>`
-                    ).join("")}
-                </tr>
-            </thead>
-            <tbody>
-    `;
-
-    zones.forEach(zone => {
-
-        table += `<tr><th>${zone}</th>`;
-
-        for (let hour = 0; hour < 24; hour++) {
-
-            const row = rows.find(item =>
-                item.zone === zone &&
-                Number(item.hour) === hour
-            );
-
-            const count = Number(row?.total) || 0;
-
-            const alpha = count
-                ? (0.13 + 0.82 * count / max)
-                : 0.035;
-
-            table += `
-                <td
-                    title="${zone} · ${fmtHour(hour)} · ${count} reports"
-                    style="background:rgba(77,216,198,${alpha})"
-                >
-                    ${count || ""}
-                </td>
-            `;
-        }
-
-        table += "</tr>";
-    });
-
-    box.innerHTML = table + `
-            </tbody>
-        </table>
-    `;
-}
-
-
-/* =========================================
-   HISTORICAL ANALYTICS
-========================================= */
-
-async function loadHistoricalInsights() {
-
-    try {
-
-        const data = await getJSON("/api/analytics/detailed");
-
-        /* KPI VALUES */
-
-        if ($("cfTotal")) {
-            $("cfTotal").textContent = data.total_reports ?? 0;
-        }
-
-        const hourly = data.hourly || [];
-
-        const peak = [...hourly].sort(
-            (a, b) => Number(b.total) - Number(a.total)
-        )[0];
-
-        if ($("cfPeak")) {
-            $("cfPeak").textContent =
-                peak ? fmtHour(peak.hour) : "—";
-        }
-
-        if ($("cfPeakCount")) {
-            $("cfPeakCount").textContent =
-                peak ? `${peak.total} reports at this hour`
-                     : "No hourly records";
-        }
-
-        if ($("cfWeekday")) {
-            $("cfWeekday").textContent =
-                data.weekday_weekend?.Weekday?.total ?? 0;
-        }
-
-        if ($("cfWeekend")) {
-            $("cfWeekend").textContent =
-                data.weekday_weekend?.Weekend?.total ?? 0;
-        }
-
-
-        /* 24-HOUR CROWD ACTIVITY */
-
-        drawChart(
-            "cfHourlyChart",
-            "line",
-
-            Array.from(
-                { length: 24 },
-                (_, h) => fmtHour(h)
-            ),
-
-            [
-                {
-                    label: "High",
-
-                    data: Array.from(
-                        { length: 24 },
-                        (_, h) =>
-                            Number(
-                                hourly.find(
-                                    x => Number(x.hour) === h
-                                )?.High
-                            ) || 0
-                    ),
-
-                    borderColor: "#ff7185",
-                    backgroundColor: "rgba(255,113,133,.10)",
-
-                    tension: 0.35,
-                    borderWidth: 2,
-
-                    pointRadius: 2
-                },
-
-                {
-                    label: "Medium",
-
-                    data: Array.from(
-                        { length: 24 },
-                        (_, h) =>
-                            Number(
-                                hourly.find(
-                                    x => Number(x.hour) === h
-                                )?.Medium
-                            ) || 0
-                    ),
-
-                    borderColor: "#f5c66b",
-                    backgroundColor: "rgba(245,198,107,.10)",
-
-                    tension: 0.35,
-                    borderWidth: 2,
-
-                    pointRadius: 2
-                },
-
-                {
-                    label: "Low",
-
-                    data: Array.from(
-                        { length: 24 },
-                        (_, h) =>
-                            Number(
-                                hourly.find(
-                                    x => Number(x.hour) === h
-                                )?.Low
-                            ) || 0
-                    ),
-
-                    borderColor: "#54d6a0",
-                    backgroundColor: "rgba(84,214,160,.10)",
-
-                    tension: 0.35,
-                    borderWidth: 2,
-
-                    pointRadius: 2
-                }
-            ]
+        const max = Math.max(
+            1,
+            ...rows.map(row => Number(row.total) || 0)
         );
 
+        let table = `
+            <table class="cf-heat">
+                <thead>
+                    <tr>
+                        <th>ZONE</th>
+                        ${Array.from(
+                            { length: 24 },
+                            (_, hour) => `<th>${hour}</th>`
+                        ).join("")}
+                    </tr>
+                </thead>
+                <tbody>
+        `;
 
-        /* WEEKDAY VS WEEKEND */
+        zones.forEach(zone => {
 
-        const types = ["Weekday", "Weekend"];
+            table += `<tr><th>${zone}</th>`;
 
-        const comparison = data.weekday_weekend || {};
+            for (let hour = 0; hour < 24; hour++) {
 
-        drawChart(
-            "cfWeekChart",
-            "bar",
+                const row = rows.find(item =>
+                    item.zone === zone &&
+                    Number(item.hour) === hour
+                );
 
-            types,
+                const count = Number(row?.total) || 0;
 
-            [
-                {
-                    label: "High",
+                const alpha = count
+                    ? (0.13 + 0.82 * count / max)
+                    : 0.035;
 
-                    data: types.map(
-                        t => comparison[t]?.High || 0
-                    ),
+                table += `
+                    <td
+                        title="${zone} · ${fmtHour(hour)} · ${count} reports"
+                        style="background:rgba(77,216,198,${alpha})"
+                    >
+                        ${count || ""}
+                    </td>
+                `;
+            }
 
-                    backgroundColor: "#ff7185",
-                    stack: "crowd"
-                },
+            table += "</tr>";
+        });
 
-                {
-                    label: "Medium",
-
-                    data: types.map(
-                        t => comparison[t]?.Medium || 0
-                    ),
-
-                    backgroundColor: "#f5c66b",
-                    stack: "crowd"
-                },
-
-                {
-                    label: "Low",
-
-                    data: types.map(
-                        t => comparison[t]?.Low || 0
-                    ),
-
-                    backgroundColor: "#54d6a0",
-                    stack: "crowd"
-                }
-            ],
-
-            true
-        );
+        box.innerHTML = table + "</tbody></table>";
+    }
 
 
-        /* ZONE-WISE HOURLY ACTIVITY */
+    // ==========================================
+    // HISTORICAL ANALYTICS
+    // ==========================================
 
-        const rows = data.zone_hourly || [];
+    async function loadHistoricalInsights() {
 
-        const colors = {
-            Z01: "#4b9cff",
-            Z02: "#54d6a0",
-            Z03: "#ff7185",
-            Z04: "#a78bfa"
-        };
+        try {
 
-        drawChart(
-            "cfZoneHourChart",
-            "bar",
+            const data = await getJSON("/api/analytics/detailed");
 
-            Array.from(
-                { length: 24 },
-                (_, h) => fmtHour(h)
-            ),
+            if ($("cfTotal")) {
+                $("cfTotal").textContent =
+                    data.total_reports ?? 0;
+            }
 
-            zones.map(zone => ({
+            const hourly = data.hourly || [];
 
-                label: zone,
+            const peak = [...hourly].sort(
+                (a, b) =>
+                    Number(b.total) - Number(a.total)
+            )[0];
 
-                data: Array.from(
+            if ($("cfPeak")) {
+                $("cfPeak").textContent =
+                    peak ? fmtHour(peak.hour) : "—";
+            }
+
+            if ($("cfPeakCount")) {
+                $("cfPeakCount").textContent =
+                    peak
+                        ? `${peak.total} reports at this hour`
+                        : "No hourly records";
+            }
+
+            if ($("cfWeekday")) {
+                $("cfWeekday").textContent =
+                    data.weekday_weekend?.Weekday?.total ?? 0;
+            }
+
+            if ($("cfWeekend")) {
+                $("cfWeekend").textContent =
+                    data.weekday_weekend?.Weekend?.total ?? 0;
+            }
+
+
+            // ----------------------------------
+            // GRAPH 1: 24-HOUR CROWD ACTIVITY
+            // ----------------------------------
+
+            drawChart(
+
+                "cfHourlyChart",
+
+                "line",
+
+                Array.from(
                     { length: 24 },
-                    (_, h) =>
-                        Number(
-                            rows.find(
-                                x =>
-                                    x.zone === zone &&
-                                    Number(x.hour) === h
-                            )?.total
-                        ) || 0
+                    (_, h) => fmtHour(h)
                 ),
 
-                backgroundColor: colors[zone],
+                [
 
-                borderRadius: 2
-            }))
-        );
+                    {
+                        label: "High",
+
+                        data: Array.from(
+                            { length: 24 },
+                            (_, h) =>
+                                Number(
+                                    hourly.find(
+                                        x => Number(x.hour) === h
+                                    )?.High
+                                ) || 0
+                        ),
+
+                        borderColor: "#ff7185",
+
+                        backgroundColor: "#ff7185",
+
+                        tension: 0.35,
+
+                        pointRadius: 3
+                    },
+
+                    {
+                        label: "Medium",
+
+                        data: Array.from(
+                            { length: 24 },
+                            (_, h) =>
+                                Number(
+                                    hourly.find(
+                                        x => Number(x.hour) === h
+                                    )?.Medium
+                                ) || 0
+                        ),
+
+                        borderColor: "#f5c66b",
+
+                        backgroundColor: "#f5c66b",
+
+                        tension: 0.35,
+
+                        pointRadius: 3
+                    },
+
+                    {
+                        label: "Low",
+
+                        data: Array.from(
+                            { length: 24 },
+                            (_, h) =>
+                                Number(
+                                    hourly.find(
+                                        x => Number(x.hour) === h
+                                    )?.Low
+                                ) || 0
+                        ),
+
+                        borderColor: "#54d6a0",
+
+                        backgroundColor: "#54d6a0",
+
+                        tension: 0.35,
+
+                        pointRadius: 3
+                    }
+
+                ]
+
+            );
 
 
-        /* HEATMAP */
+            // ----------------------------------
+            // GRAPH 2: WEEKDAY VS WEEKEND
+            // ----------------------------------
 
-        renderHeatmap(rows);
+            const types = [
+                "Weekday",
+                "Weekend"
+            ];
 
-    } catch (error) {
+            const comparison =
+                data.weekday_weekend || {};
 
-        console.error(
-            "CampusFlow historical analytics:",
-            error
-        );
+            drawChart(
 
-        if ($("cfHeatmap")) {
-            $("cfHeatmap").textContent =
-                "Historical analytics could not be loaded. Refresh and try again.";
+                "cfWeekChart",
+
+                "bar",
+
+                types,
+
+                [
+
+                    {
+                        label: "High",
+
+                        data: types.map(
+                            t => comparison[t]?.High || 0
+                        ),
+
+                        backgroundColor: "#ff7185",
+
+                        stack: "crowd"
+                    },
+
+                    {
+                        label: "Medium",
+
+                        data: types.map(
+                            t => comparison[t]?.Medium || 0
+                        ),
+
+                        backgroundColor: "#f5c66b",
+
+                        stack: "crowd"
+                    },
+
+                    {
+                        label: "Low",
+
+                        data: types.map(
+                            t => comparison[t]?.Low || 0
+                        ),
+
+                        backgroundColor: "#54d6a0",
+
+                        stack: "crowd"
+                    }
+
+                ],
+
+                true
+
+            );
+
+
+            // ----------------------------------
+            // GRAPH 3: ZONE-WISE HOURLY ACTIVITY
+            // ----------------------------------
+
+            const rows = data.zone_hourly || [];
+
+            const colors = {
+
+                Z01: "#4b9cff",
+
+                Z02: "#54d6a0",
+
+                Z03: "#ff7185",
+
+                Z04: "#a78bfa"
+
+            };
+
+            drawChart(
+
+                "cfZoneHourChart",
+
+                "bar",
+
+                Array.from(
+                    { length: 24 },
+                    (_, h) => fmtHour(h)
+                ),
+
+                zones.map(zone => ({
+
+                    label: zone,
+
+                    data: Array.from(
+                        { length: 24 },
+                        (_, h) =>
+                            Number(
+                                rows.find(
+                                    x =>
+                                        x.zone === zone &&
+                                        Number(x.hour) === h
+                                )?.total
+                            ) || 0
+                    ),
+
+                    backgroundColor: colors[zone]
+
+                }))
+
+            );
+
+
+            // HEATMAP
+
+            renderHeatmap(rows);
+
+        } catch (error) {
+
+            console.error(
+                "CampusFlow historical analytics:",
+                error
+            );
+
+            if ($("cfHeatmap")) {
+
+                $("cfHeatmap").textContent =
+                    "Historical analytics could not be loaded. Refresh and try again.";
+
+            }
         }
     }
-}
 
 
-/* =========================================
-   SEVEN DAY FORECAST
-========================================= */
+    // ==========================================
+    // 7-DAY FORECAST
+    // ==========================================
 
-async function loadSevenDayForecast() {
+    async function loadSevenDayForecast() {
 
-    const box = $("cfSevenDay");
+        const box = $("cfSevenDay");
 
-    if (!box) return;
+        if (!box) return;
 
-    try {
+        try {
 
-        const data = await getJSON("/api/forecast/7-days");
+            const data = await getJSON("/api/forecast/7-days");
 
-        box.innerHTML = "";
+            box.innerHTML = "";
 
-        (data.forecast || []).forEach(day => {
+            (data.forecast || []).forEach(day => {
 
-            const section = document.createElement("article");
+                const section =
+                    document.createElement("article");
 
-            section.className = "cf-day";
-
-
-            /* DAY HEADER */
-
-            const heading = document.createElement("div");
-
-            heading.className = "cf-day-head";
-
-            const dayName = document.createElement("strong");
-
-            dayName.textContent = day.day || "Day";
-
-            const date = document.createElement("span");
-
-            date.textContent = day.date || "";
-
-            heading.append(dayName, date);
-
-            section.appendChild(heading);
+                section.className = "cf-day";
 
 
-            /* ZONE GRID */
+                // DAY HEADER
 
-            const grid = document.createElement("div");
+                const heading =
+                    document.createElement("div");
 
-            grid.className = "cf-day-grid";
+                heading.className = "cf-day-head";
 
+                const dayName =
+                    document.createElement("strong");
 
-            (day.zones || []).forEach(zone => {
+                dayName.textContent = day.day || "Day";
 
-                const card = document.createElement("div");
+                const date =
+                    document.createElement("span");
 
-                card.className = "cf-day-zone";
+                date.textContent = day.date || "";
 
+                heading.append(dayName, date);
 
-                const title = document.createElement("h4");
-
-                title.textContent =
-                    `${zone.zone} · ${zoneNames[zone.zone] || ""}`;
-
-                card.appendChild(title);
-
-
-                (zone.slots || []).forEach(slot => {
-
-                    const line = document.createElement("div");
-
-                    line.className = "cf-slot";
+                section.appendChild(heading);
 
 
-                    const time = document.createElement("span");
+                // ZONE GRID
 
-                    time.textContent = slot.time || "—";
+                const grid =
+                    document.createElement("div");
 
-
-                    const level = document.createElement("b");
-
-                    level.textContent = slot.crowd || "Unavailable";
+                grid.className = "cf-day-grid";
 
 
-                    level.style.color =
-                        slot.crowd === "High"
-                            ? "#ff7185"
-                            : slot.crowd === "Medium"
-                            ? "#f5c66b"
-                            : slot.crowd === "Low"
-                            ? "#54d6a0"
-                            : "#9aabc1";
+                (day.zones || []).forEach(zone => {
+
+                    const card =
+                        document.createElement("div");
+
+                    card.className = "cf-day-zone";
 
 
-                    line.append(time, level);
+                    const title =
+                        document.createElement("h4");
 
-                    card.appendChild(line);
+                    const names = {
+
+                        Z01: "Square One",
+
+                        Z02: "Alpha Zone",
+
+                        Z03: "Sportitorium",
+
+                        Z04: "Academic Blocks"
+
+                    };
+
+                    title.textContent =
+                        `${zone.zone} · ${names[zone.zone] || ""}`;
+
+                    card.appendChild(title);
 
 
-                    const meta = document.createElement("small");
+                    // TIME SLOTS
 
-                    meta.textContent =
-                        `${slot.source || "Estimate"} · ${slot.confidence || "—"} confidence`;
+                    (zone.slots || []).forEach(slot => {
 
-                    card.appendChild(meta);
+                        const line =
+                            document.createElement("div");
+
+                        line.className = "cf-slot";
+
+
+                        const time =
+                            document.createElement("span");
+
+                        time.textContent =
+                            slot.time || "—";
+
+
+                        const level =
+                            document.createElement("b");
+
+                        level.textContent =
+                            slot.crowd || "Unavailable";
+
+
+                        level.style.color =
+                            slot.crowd === "High"
+                                ? "#ff7185"
+                                : slot.crowd === "Medium"
+                                    ? "#f5c66b"
+                                    : slot.crowd === "Low"
+                                        ? "#54d6a0"
+                                        : "#9aabc1";
+
+
+                        line.append(time, level);
+
+                        card.appendChild(line);
+
+
+                        const meta =
+                            document.createElement("small");
+
+                        meta.textContent =
+                            `${slot.source || "Estimate"} · ${slot.confidence || "—"} confidence`;
+
+                        card.appendChild(meta);
+
+                    });
+
+
+                    grid.appendChild(card);
 
                 });
 
-                grid.appendChild(card);
+
+                section.appendChild(grid);
+
+                box.appendChild(section);
 
             });
 
 
-            section.appendChild(grid);
+            if (!data.forecast?.length) {
 
-            box.appendChild(section);
+                box.textContent =
+                    "No forecast data is available yet.";
 
-        });
+            }
 
+        } catch (error) {
 
-        if (!data.forecast?.length) {
+            console.error(
+                "CampusFlow 7-day forecast:",
+                error
+            );
 
             box.textContent =
-                "No forecast data is available yet.";
+                "7-day forecast could not be loaded. Refresh and try again.";
+
         }
-
-    } catch (error) {
-
-        console.error(
-            "CampusFlow 7-day forecast:",
-            error
-        );
-
-        box.textContent =
-            "7-day forecast could not be loaded. Refresh and try again.";
     }
-}
 
 
-/* =========================================
-   INITIALIZATION
-========================================= */
+    // ==========================================
+    // INITIALIZE
+    // ==========================================
 
-document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", () => {
 
-    loadHistoricalInsights();
+        loadHistoricalInsights();
 
-    loadSevenDayForecast();
+        loadSevenDayForecast();
 
-});
+    });
 
 })();
