@@ -103,6 +103,61 @@
 #historical-insights .cf-kpi-grid > * {
     min-width: 0;
     padding: 14px;
+  /* =================================
+   CAMPUSFLOW ANALYTICS GRAPH FIX
+================================= */
+
+.analytics-chart {
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative !important;
+    min-width: 0;
+    height: 300px !important;
+    padding: 16px !important;
+    gap: 10px !important;
+}
+
+/* Graph title - always above chart */
+.analytics-chart h3 {
+    position: static !important;
+    order: 1 !important;
+    display: block !important;
+    width: 100% !important;
+    flex: 0 0 auto !important;
+    text-align: left !important;
+    margin: 0 !important;
+    padding: 0 0 6px 0 !important;
+    font-size: 15px !important;
+    line-height: 1.4 !important;
+}
+
+/* Graph canvas */
+.analytics-chart canvas {
+    position: relative !important;
+    order: 2 !important;
+    display: block !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    flex: 1 1 auto !important;
+}
+
+/* Keep graph legends at bottom */
+.analytics-chart .chartjs-legend {
+    order: 3 !important;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    .analytics-chart {
+        height: 270px !important;
+        padding: 12px !important;
+    }
+
+    .analytics-chart h3 {
+        font-size: 14px !important;
+    }
+}
     border-radius: 12px;
 }
 
