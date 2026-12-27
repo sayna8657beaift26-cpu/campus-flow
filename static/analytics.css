@@ -1,291 +1,398 @@
-/* CampusFlow analytics - compact chart sizing */
-.cf-analytics-tools{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:14px 0 18px;padding:13px;border:1px solid rgba(130,170,210,.18);border-radius:14px;background:rgba(17,39,63,.72)}
-.cf-filter-label{display:flex;flex-direction:column;gap:7px;color:#91a7bf;font-size:10px;font-weight:800;letter-spacing:.12em}
-.cf-filter-label select{min-width:160px;padding:9px 11px;border:1px solid rgba(130,170,210,.28);border-radius:9px;background:#10243b;color:#eaf3ff;font:inherit;letter-spacing:normal}
-.cf-export-actions{display:flex;gap:8px;flex-wrap:wrap}
-.cf-export-actions button{padding:9px 12px;border:1px solid rgba(77,216,198,.35);border-radius:9px;background:rgba(77,216,198,.1);color:#b9fff2;font-weight:700;cursor:pointer}
-.cf-export-actions button:hover{background:rgba(77,216,198,.2)}
-#cfFilterStatus{flex-basis:100%;color:#91a7bf;font-size:11px}
+/* =========================================
+   CAMPUSFLOW - ANALYTICS STYLES
+   Responsive charts + clean titles + legends
+========================================= */
 
-/* Give each chart a fixed, compact plotting area. Chart.js fills this box. */
-#cfHourlyChart,#cfWeekChart,#cfZoneHourChart,#zoneChart,#dailyChart{
-  display:block!important;
-  width:100%!important;
-  height:100%!important;
-  max-width:100%!important;
-  max-height:none!important;
-}
-#cfHourlyChart,#cfWeekChart,#zoneChart,#dailyChart{max-height:190px!important}
-#cfZoneHourChart{max-height:210px!important}
+/* ANALYTICS FILTER AND EXPORT BAR */
 
-#historical-insights .cf-chart-card,
-#historical-insights .analytics-chart,
-#historical-insights .cf-chart,
-#historical-insights .chart-card{
-  position:relative;
-  height:230px!important;
-  min-height:0!important;
-  max-height:230px!important;
-  overflow:hidden;
-}
-#historical-insights .cf-chart-card canvas,
-#historical-insights .analytics-chart canvas,
-#historical-insights .cf-chart canvas,
-#historical-insights .chart-card canvas{
-  position:absolute!important;
-  inset:12px!important;
-  width:calc(100% - 24px)!important;
-  height:calc(100% - 24px)!important;
-}
-#historical-insights .cf-chart-card:has(#cfZoneHourChart),
-#historical-insights .analytics-chart:has(#cfZoneHourChart){height:250px!important;max-height:250px!important}
-
-.cf-heat{width:100%;border-collapse:separate;border-spacing:3px;font-size:10px;color:#b8c9dc}
-.cf-heat th{padding:5px 3px;white-space:nowrap}
-.cf-heat-cell{width:100%;min-width:20px;min-height:25px;padding:3px;border:1px solid rgba(130,170,210,.1);border-radius:4px;color:#eafcff;font-size:10px;cursor:pointer}
-.cf-heat-cell:hover,.cf-heat-cell:focus{outline:2px solid #4dd8c6;outline-offset:1px}
-.cf-heat-dialog{width:min(520px,calc(100% - 28px));max-height:80vh;padding:22px;border:1px solid rgba(77,216,198,.4);border-radius:16px;background:#10243b;color:#eaf3ff}
-.cf-heat-dialog::backdrop{background:rgba(2,9,20,.78)}
-.cf-dialog-close{float:right;border:0;background:transparent;color:#eaf3ff;font-size:26px;cursor:pointer}
-.cf-heat-report{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(130,170,210,.14);font-size:12px}
-.cf-heat-report span{color:#91a7bf;text-align:right}
-@media(max-width:700px){
-  .cf-analytics-tools{align-items:stretch}
-  .cf-filter-label select{width:100%}
-  .cf-export-actions button{flex:1}
-  #historical-insights .cf-chart-card,
-  #historical-insights .analytics-chart,
-  #historical-insights .cf-chart,
-  #historical-insights .chart-card{height:205px!important;max-height:205px!important}
-  #historical-insights .cf-chart-card:has(#cfZoneHourChart),
-  #historical-insights .analytics-chart:has(#cfZoneHourChart){height:225px!important;max-height:225px!important}
-  .cf-heat{min-width:680px}
-}
-@media print{
-  .cf-analytics-tools,.mobile-tabbar,.desktop-nav,.topbar-status{display:none!important}
-  .page-view{display:none!important}
-  .page-view.active{display:block!important}
-  #historical-insights .cf-chart-card,
-  #historical-insights .analytics-chart{break-inside:avoid}
-}
-/* CAMPUSFLOW ANALYTICS LAYOUT FIX */
-
-#historical-insights {
-    width: 100%;
-    max-width: 100%;
-    overflow: hidden;
-}
-
-#historical-insights * {
-    box-sizing: border-box;
-}
-
-#historical-insights .cf-analytics-tools {
+.cf-analytics-tools {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    align-items: end;
     justify-content: space-between;
     gap: 14px;
-    padding: 16px;
-    margin: 18px 0;
+    flex-wrap: wrap;
+    margin: 14px 0 18px;
+    padding: 13px;
+    border: 1px solid rgba(130,170,210,.18);
     border-radius: 14px;
+    background: rgba(17,39,63,.72);
 }
 
-#historical-insights .cf-kpis,
-#historical-insights .cf-kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin: 20px 0 26px;
+.cf-filter-label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #91a7bf;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .12em;
 }
 
-#historical-insights .cf-kpis > *,
-#historical-insights .cf-kpi-grid > * {
-    min-width: 0;
-    padding: 14px;
-  /* =================================
-   CAMPUSFLOW ANALYTICS GRAPH FIX
-================================= */
-
-.analytics-chart {
-    display: flex !important;
-    flex-direction: column !important;
-    position: relative !important;
-    min-width: 0;
-    height: 300px !important;
-    padding: 16px !important;
-    gap: 10px !important;
+.cf-filter-label select {
+    min-width: 160px;
+    padding: 9px 11px;
+    border: 1px solid rgba(130,170,210,.28);
+    border-radius: 9px;
+    background: #10243b;
+    color: #eaf3ff;
+    font: inherit;
+    letter-spacing: normal;
 }
 
-/* Graph title - always above chart */
-.analytics-chart h3 {
-    position: static !important;
-    order: 1 !important;
-    display: block !important;
-    width: 100% !important;
-    flex: 0 0 auto !important;
-    text-align: left !important;
-    margin: 0 !important;
-    padding: 0 0 6px 0 !important;
-    font-size: 15px !important;
-    line-height: 1.4 !important;
+.cf-export-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
-/* Graph canvas */
-.analytics-chart canvas {
-    position: relative !important;
-    order: 2 !important;
-    display: block !important;
-    width: 100% !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    flex: 1 1 auto !important;
-}
-
-/* Keep graph legends at bottom */
-.analytics-chart .chartjs-legend {
-    order: 3 !important;
-}
-
-/* Mobile layout */
-@media (max-width: 600px) {
-    .analytics-chart {
-        height: 270px !important;
-        padding: 12px !important;
-    }
-
-    .analytics-chart h3 {
-        font-size: 14px !important;
-    }
-}
-    border-radius: 12px;
-}
-
-#historical-insights h2,
-#historical-insights h3 {
-    line-height: 1.4;
-    margin: 22px 0 14px;
-}
-
-#historical-insights canvas {
-    display: block;
-    width: 100% !important;
-    max-width: 100%;
-}
-
-#historical-insights .cf-chart,
-#historical-insights .cf-chart-card,
-#historical-insights .analytics-chart {
-    position: relative;
-    width: 100%;
-    height: 260px;
-    min-height: 0;
-    margin: 18px 0 30px;
-    padding: 14px;
-    overflow: hidden;
-}
-
-#historical-insights #cfHourlyChart {
-    max-height: 220px;
-}
-
-#historical-insights #cfWeekChart {
-    max-height: 210px;
-}
-
-#historical-insights #cfZoneHourChart {
-    max-height: 240px;
-}
-
-#historical-insights .cf-heat {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 3px;
-    font-size: 11px;
-}
-
-#historical-insights .cf-heat th {
-    padding: 5px 2px;
-    color: #a9bdd2;
-}
-
-#historical-insights .cf-heat-cell {
-    width: 100%;
-    min-width: 15px;
-    min-height: 22px;
-    border: 0;
-    border-radius: 4px;
-    color: white;
+.cf-export-actions button {
+    padding: 9px 12px;
+    border: 1px solid rgba(77,216,198,.35);
+    border-radius: 9px;
+    background: rgba(77,216,198,.1);
+    color: #b9fff2;
+    font-weight: 700;
     cursor: pointer;
 }
 
-#historical-insights .cf-day-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
+.cf-export-actions button:hover {
+    background: rgba(77,216,198,.2);
 }
 
-#historical-insights .cf-day-zone {
-    min-width: 0;
-    padding: 12px;
-    border-radius: 12px;
+#cfFilterStatus {
+    flex-basis: 100%;
+    color: #91a7bf;
+    font-size: 11px;
 }
 
-@media (max-width: 700px) {
-    #historical-insights .cf-kpis,
-    #historical-insights .cf-kpi-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 9px;
-    }
 
-    #historical-insights .cf-analytics-tools {
-        align-items: stretch;
-        flex-direction: column;
-    }
+/* =========================================
+   HISTORICAL ANALYTICS CHART CARDS
+========================================= */
 
-    #historical-insights .cf-export-actions {
-        display: flex;
-        gap: 8px;
-    }
+#historical-insights .cf-chart-card {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
 
-    #historical-insights .cf-chart,
-    #historical-insights .cf-chart-card,
-    #historical-insights .analytics-chart {
-        height: 230px;
-        margin: 14px 0 24px;
-        padding: 8px;
-    }
-
-    #historical-insights .cf-day-grid {
-        grid-template-columns: 1fr;
-    }
-
-    #historical-insights .cf-heat {
-        font-size: 9px;
-        border-spacing: 2px;
-    }
-}
-.analytics-chart {
-    min-width: 0;
-    position: relative;
-}
-
-.analytics-chart h3 {
-    text-align: left;
-    display: block;
     width: 100%;
+    height: 300px !important;
+    min-height: 0 !important;
+    max-height: 300px !important;
+
+    padding: 16px !important;
+    margin-bottom: 18px !important;
+
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+
+    border: 1px solid rgba(130,170,210,.18);
+    border-radius: 14px;
+    background: rgba(17,39,63,.55);
+}
+
+
+/* GRAPH TITLES - LEFT SIDE, SEPARATE ROW */
+
+#historical-insights .cf-chart-card > h3,
+#historical-insights .cf-chart-title h3 {
+    display: block !important;
+
+    position: relative !important;
+    inset: auto !important;
+
+    flex: 0 0 auto !important;
+    width: 100% !important;
+
+    margin: 0 0 12px 0 !important;
+    padding: 0 !important;
+
+    text-align: left !important;
+    align-self: flex-start !important;
+
+    color: #eaf3ff !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
+
+    z-index: 2 !important;
+}
+
+
+/* CANVAS - BELOW THE TITLE */
+
+#historical-insights .cf-chart-card > canvas {
+    display: block !important;
+
+    position: relative !important;
+    inset: auto !important;
+
+    flex: 1 1 auto !important;
+
+    width: 100% !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+
+    box-sizing: border-box !important;
+}
+
+
+/* TWO CHARTS IN ONE ROW */
+
+#historical-insights .cf-chart-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+    width: 100%;
+}
+
+
+/* FULL WIDTH ZONE-WISE GRAPH */
+
+#historical-insights .cf-chart-card.cf-wide {
+    width: 100% !important;
+    height: 320px !important;
+    max-height: 320px !important;
+}
+
+
+/* HEATMAP CARD */
+
+#historical-insights .cf-chart-title {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
     margin-bottom: 12px;
 }
 
-.analytics-chart canvas {
-    width: 100% !important;
-    max-height: 260px;
+#historical-insights .cf-chart-title span {
+    color: #91a7bf;
+    font-size: 11px;
 }
+
+.cf-heat-wrap {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.cf-heat {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 3px;
+    font-size: 10px;
+    color: #b8c9dc;
+}
+
+.cf-heat th {
+    padding: 5px 3px;
+    white-space: nowrap;
+}
+
+.cf-heat-cell {
+    width: 100%;
+    min-width: 20px;
+    min-height: 25px;
+    padding: 3px;
+    border: 1px solid rgba(130,170,210,.1);
+    border-radius: 4px;
+    color: #eafcff;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.cf-heat-cell:hover,
+.cf-heat-cell:focus {
+    outline: 2px solid #4dd8c6;
+    outline-offset: 1px;
+}
+
+
+/* =========================================
+   STANDARD ANALYTICS CHARTS
+========================================= */
+
+.analytics-chart {
+    position: relative;
+    height: 260px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.analytics-chart canvas {
+    display: block;
+    width: 100% !important;
+    max-width: 100%;
+}
+
+
+/* =========================================
+   HEATMAP DIALOG
+========================================= */
+
+.cf-heat-dialog {
+    width: min(520px, calc(100% - 28px));
+    max-height: 80vh;
+    padding: 22px;
+    border: 1px solid rgba(77,216,198,.4);
+    border-radius: 16px;
+    background: #10243b;
+    color: #eaf3ff;
+}
+
+.cf-heat-dialog::backdrop {
+    background: rgba(2,9,20,.78);
+}
+
+.cf-dialog-close {
+    float: right;
+    border: 0;
+    background: transparent;
+    color: #eaf3ff;
+    font-size: 26px;
+    cursor: pointer;
+}
+
+.cf-heat-report {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(130,170,210,.14);
+    font-size: 12px;
+}
+
+.cf-heat-report span {
+    color: #91a7bf;
+    text-align: right;
+}
+
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 900px) {
+
+    #historical-insights .cf-chart-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    #historical-insights .cf-chart-card {
+        height: 280px !important;
+        max-height: 280px !important;
+    }
+
+    #historical-insights .cf-chart-card.cf-wide {
+        height: 300px !important;
+        max-height: 300px !important;
+    }
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
 
 @media (max-width: 600px) {
 
-    .analytics-chart canvas {
-        max-height: 210px;
+    .cf-analytics-tools {
+        align-items: stretch;
     }
 
+    .cf-filter-label select {
+        width: 100%;
+    }
+
+    .cf-export-actions {
+        width: 100%;
+    }
+
+    .cf-export-actions button {
+        flex: 1;
+    }
+
+    #historical-insights .cf-chart-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    #historical-insights .cf-chart-card {
+        width: 100% !important;
+        height: 265px !important;
+        min-height: 265px !important;
+        max-height: 265px !important;
+
+        padding: 13px !important;
+        margin-bottom: 12px !important;
+    }
+
+    #historical-insights .cf-chart-card.cf-wide {
+        height: 285px !important;
+        min-height: 285px !important;
+        max-height: 285px !important;
+    }
+
+    #historical-insights .cf-chart-card > h3,
+    #historical-insights .cf-chart-title h3 {
+        font-size: 14px !important;
+        margin-bottom: 10px !important;
+    }
+
+    .cf-heat {
+        min-width: 680px;
+    }
+
+    .analytics-chart {
+        height: 230px;
+    }
+}
+
+
+/* =========================================
+   SMALL PHONES
+========================================= */
+
+@media (max-width: 380px) {
+
+    #historical-insights .cf-chart-card {
+        height: 245px !important;
+        min-height: 245px !important;
+        max-height: 245px !important;
+    }
+
+    #historical-insights .cf-chart-card.cf-wide {
+        height: 265px !important;
+        min-height: 265px !important;
+        max-height: 265px !important;
+    }
+}
+
+
+/* =========================================
+   PRINT
+========================================= */
+
+@media print {
+
+    .cf-analytics-tools,
+    .mobile-tabbar,
+    .desktop-nav,
+    .topbar-status {
+        display: none !important;
+    }
+
+    .page-view {
+        display: none !important;
+    }
+
+    .page-view.active {
+        display: block !important;
+    }
+
+    #historical-insights .cf-chart-card {
+        break-inside: avoid;
+    }
 }
