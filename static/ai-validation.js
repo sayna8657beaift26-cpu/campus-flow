@@ -36,14 +36,16 @@
 
         if (!response.ok) {
             throw new Error(
-                data.details || data.error || `Request failed: ${response.status}`
+                data.details ||
+                data.error ||
+                `Request failed: ${response.status}`
             );
         }
 
         return data;
     }
 
-    // Save AI predictions into shared database
+    // Save AI predictions into shared Supabase database
     async function capturePredictions() {
 
         const payload = await getJSON('/api/ai/predictions');
@@ -52,29 +54,34 @@
             ? payload.predictions
             : [];
 
+        const predictedAt = new Date();
+
         for (const item of predictions) {
 
-            const target =
-                item.target_time ||
-                item.target_at ||
-                item.target_datetime;
+            if (!item.zone || !item.predicted_crowd) continue;
 
-            if (!item.zone || !target) continue;
+            const minutesAhead = Number(item.minutes_ahead || 15);
+
+            // Generate valid ISO timestamp
+            const targetAt = new Date(
+                predictedAt.getTime() +
+                minutesAhead * 60 * 1000
+            ).toISOString();
 
             await getJSON('/api/ai/validation/predictions', {
+
                 method: 'POST',
 
                 body: JSON.stringify({
+
                     zone: item.zone,
 
-                    predicted_crowd:
-                        item.predicted_crowd ||
-                        item.prediction ||
-                        item.crowd,
+                    predicted_crowd: item.predicted_crowd,
 
-                    predicted_at: new Date().toISOString(),
+                    predicted_at: predictedAt.toISOString(),
 
-                    target_at: target
+                    target_at: targetAt
+
                 })
             });
         }
@@ -101,31 +108,39 @@
 
         panel.className = 'panel-section cf-intel';
 
-        panel.style.cssText =
-            'margin-top:28px;padding:22px;' +
-            'border:1px solid #263b55;' +
-            'border-radius:14px;' +
-            'background:#0d1c30;color:#eaf2ff;';
+        panel.style.cssText = `
+            margin-top:28px;
+            padding:22px;
+            border:1px solid #263b55;
+            border-radius:14px;
+            background:#0d1c30;
+            color:#eaf2ff;
+        `;
 
         anchor.insertAdjacentElement('afterend', panel);
 
         return panel;
     }
 
-    // Refresh dashboard
+    // Dashboard refresh
     async function refreshDashboard() {
 
         const panel = ensurePanel();
 
         if (!panel) return;
 
-        panel.innerHTML =
-            '<p style="color:#a9bfd5">Updating prediction validation...</p>';
+        panel.innerHTML = `
+            <p style="color:#a9bfd5">
+                Updating prediction validation...
+            </p>
+        `;
 
         try {
 
+            // Save latest predictions
             await capturePredictions();
 
+            // Get shared validation statistics
             const data = await getJSON(
                 '/api/ai/validation/stats'
             );
@@ -134,7 +149,7 @@
                 ? '—'
                 : `${data.match_rate}%`;
 
-            // Prediction cards
+            // Generate prediction cards
             const cards = (data.predictions || [])
                 .slice(0, 12)
                 .map(row => {
@@ -176,6 +191,7 @@
                                 justify-content:space-between;
                                 gap:8px;
                             ">
+
                                 <strong>
                                     ${escapeHTML(
                                         ZONE_NAMES[row.zone] || row.zone
@@ -183,6 +199,7 @@
                                 </strong>
 
                                 <small>${badge}</small>
+
                             </div>
 
                             <p style="
@@ -268,7 +285,8 @@
 
                 <div style="
                     display:grid;
-                    grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+                    grid-template-columns:
+                    repeat(auto-fit,minmax(130px,1fr));
                     gap:10px;
                     margin:18px 0;
                 ">
@@ -276,21 +294,21 @@
                     <div class="validation-card">
                         <small>Total predictions</small>
                         <div style="font-size:25px;font-weight:700;">
-                            ${data.total_predictions}
+                            ${data.total_predictions ?? 0}
                         </div>
                     </div>
 
                     <div class="validation-card">
                         <small>Checked</small>
                         <div style="font-size:25px;font-weight:700;">
-                            ${data.checked}
+                            ${data.checked ?? 0}
                         </div>
                     </div>
 
                     <div class="validation-card">
                         <small>Correct</small>
                         <div style="font-size:25px;font-weight:700;">
-                            ${data.correct}
+                            ${data.correct ?? 0}
                         </div>
                     </div>
 
@@ -304,7 +322,8 @@
                     <div class="validation-card">
                         <small>Pending / no report</small>
                         <div style="font-size:25px;font-weight:700;">
-                            ${data.pending} / ${data.no_report}
+                            ${data.pending ?? 0} /
+                            ${data.no_report ?? 0}
                         </div>
                     </div>
 
@@ -312,13 +331,16 @@
 
                 <div style="
                     display:grid;
-                    grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+                    grid-template-columns:
+                    repeat(auto-fit,minmax(210px,1fr));
                     gap:10px;
                 ">
+
                     ${
                         cards ||
                         '<p style="color:#a9bfd5">Waiting for the first AI forecast...</p>'
                     }
+
                 </div>
 
                 <p style="
@@ -327,7 +349,7 @@
                     font-size:10px;
                     line-height:1.5;
                 ">
-                    ${escapeHTML(data.note)}
+                    ${escapeHTML(data.note || '')}
                 </p>
 
             `;
@@ -340,6 +362,7 @@
         } catch (error) {
 
             panel.innerHTML = `
+
                 <h2>Prediction vs Actual</h2>
 
                 <p style="color:#ffb7b7">
@@ -347,9 +370,13 @@
                     ${escapeHTML(error.message)}
                 </p>
 
-                <button id="cfAiValidationRefresh" type="button">
+                <button
+                    id="cfAiValidationRefresh"
+                    type="button"
+                >
                     Try again
                 </button>
+
             `;
 
             document
