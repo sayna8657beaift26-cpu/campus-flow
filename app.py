@@ -3,7 +3,7 @@ from supabase import create_client, Client
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 import os
-
+from ai_engine import train_campus_model, predict_future
 app = Flask(__name__)
 IST = ZoneInfo("Asia/Kolkata")
 ZONES = ["Z01", "Z02", "Z03", "Z04"]
