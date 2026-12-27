@@ -327,7 +327,53 @@ function initCampusMap() {
     document.getElementById("fitCampusBtn")?.addEventListener("click", () => {
         campusLeafletMap.fitBounds(allPoints, { padding: [35, 35], maxZoom: 17 });
     });
-    setTimeout(() => campusLeafletMap.invalidateSize(), 150);
+    // FIX: Refresh Leaflet map whenever Explore page becomes visible
+
+function refreshCampusMap() {
+    if (!campusLeafletMap) return;
+
+    requestAnimationFrame(() => {
+        campusLeafletMap.invalidateSize({
+            animate: false,
+            pan: false
+        });
+
+        if (activeMapLayer === "road") {
+            roadTiles.redraw();
+        } else {
+            satelliteTiles.redraw();
+        }
+    });
+}
+
+// Initial map refresh
+[150, 400, 800, 1200].forEach(delay => {
+    setTimeout(refreshCampusMap, delay);
+});
+
+// Refresh whenever Explore is opened
+document.addEventListener("click", event => {
+    const exploreButton = event.target.closest(
+        '[data-page-link="explore"]'
+    );
+
+    if (exploreButton) {
+        [100, 300, 600, 1000].forEach(delay => {
+            setTimeout(refreshCampusMap, delay);
+        });
+    }
+});
+
+// Refresh on browser resize
+window.addEventListener("resize", refreshCampusMap);
+
+// Refresh when browser tab becomes active
+window.addEventListener("pageshow", refreshCampusMap);
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+        refreshCampusMap();
+    }
+});
     updateMapMarkers();
 }
 
