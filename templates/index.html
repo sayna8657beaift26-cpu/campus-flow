@@ -136,5 +136,55 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 <script src="{{ url_for('static', filename='analytics.js') }}"></script>
+<style>
+.page-view {
+    display: none !important;
+}
+.page-view.active {
+    display: block !important;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const pages = ["home", "explore", "report", "insights", "profile"];
+
+    function openPage(page) {
+        if (!pages.includes(page)) return;
+
+        document.querySelectorAll(".page-view").forEach(section => {
+            section.classList.toggle("active", section.dataset.page === page);
+        });
+
+        document.querySelectorAll("[data-page-link]").forEach(button => {
+            button.classList.toggle("active", button.dataset.pageLink === page);
+        });
+
+        document.body.dataset.currentPage = page;
+
+        if (page === "explore" && window.campusLeafletMap) {
+            setTimeout(() => window.campusLeafletMap.invalidateSize(), 200);
+        }
+
+        window.scrollTo(0, 0);
+    }
+
+    document.addEventListener("click", function (event) {
+        const button = event.target.closest("[data-page-link]");
+        if (!button) return;
+
+        event.preventDefault();
+        openPage(button.dataset.pageLink);
+        history.replaceState(null, "", "#" + button.dataset.pageLink);
+    });
+
+    window.addEventListener("hashchange", function () {
+        openPage(location.hash.slice(1) || "home");
+    });
+
+    openPage(location.hash.slice(1) || "home");
+});
+</script>
 
 </body></html>
