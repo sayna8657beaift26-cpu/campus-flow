@@ -26,6 +26,7 @@
         <button class="nav-link" type="button" data-page-link="report">Report</button>
         <button class="nav-link" type="button" data-page-link="insights">Insights</button>
         <button class="nav-link" type="button" data-page-link="profile">Profile</button>
+        <button class="nav-link" type="button" data-page-link="admin">Admin</button>
     </nav>
 
     <span class="topbar-status"><i></i> Student-powered updates</span>
@@ -493,8 +494,115 @@
 
     </section>
 
+        <section class="panel-section" id="cf-ten-day-section">
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">CAMPUS OUTLOOK</div>
+                    <h2>Next 10 Days Forecast</h2>
+                    <p>Four-zone estimates using reports and admin-entered campus schedules.</p>
+                </div>
+                <span class="cf-data-badge">ESTIMATES · NOT LIVE COUNTS</span>
+            </div>
+            <div id="cfTenDayForecast" class="cf-seven-day">Loading 10-day forecast…</div>
+        </section>
+
+
 </div>
 
+
+
+<!-- ADMIN PAGE: only authenticated founders can edit schedule -->
+<div class="page-view" id="page-admin" data-page="admin">
+    <section class="panel-section cf-admin-wrap">
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">FOUNDERS ONLY</div>
+                <h2>Campus Schedule Manager</h2>
+                <p>Manage weekly activity, holidays and campus events. Students can only view forecasts.</p>
+            </div>
+            <span class="cf-data-badge">RESTRICTED ACCESS</span>
+        </div>
+
+        <div id="cfAdminLogin" class="cf-admin-card">
+            <h3>Admin sign in</h3>
+            <form id="cfAdminLoginForm" class="cf-admin-form">
+                <label>Shared username<input id="cfAdminUsername" autocomplete="username" required></label>
+                <label>Shared password<input id="cfAdminPassword" type="password" autocomplete="current-password" required></label>
+                <button type="submit" class="primary-btn">Sign in</button>
+                <p id="cfAdminLoginMessage" role="status"></p>
+            </form>
+        </div>
+
+        <div id="cfAdminPanel" hidden>
+            <div class="cf-admin-toolbar">
+                <h3>Schedule controls</h3>
+                <button type="button" id="cfAdminLogout" class="secondary-btn">Log out</button>
+            </div>
+            <div class="cf-admin-grid">
+                <form id="cfTimetableForm" class="cf-admin-card cf-admin-form">
+                    <h3>Weekly timetable</h3>
+                    <label>Activity / class name<input name="title" maxlength="120" required></label>
+                    <label>Day<select name="day_of_week" required>
+                        <option value="0">Monday</option><option value="1">Tuesday</option>
+                        <option value="2">Wednesday</option><option value="3">Thursday</option>
+                        <option value="4">Friday</option><option value="5">Saturday</option><option value="6">Sunday</option>
+                    </select></label>
+                    <label>Zone<select name="zone" required>
+                        <option value="Z01">Z01 · Square One</option><option value="Z02">Z02 · Alpha Zone</option>
+                        <option value="Z03">Z03 · Sportitorium</option><option value="Z04">Z04 · Academic Blocks</option>
+                    </select></label>
+                    <div class="cf-admin-two">
+                        <label>Start time<input name="start_time" type="time" required></label>
+                        <label>End time<input name="end_time" type="time" required></label>
+                    </div>
+                    <label>Notes (optional)<input name="description" maxlength="500"></label>
+                    <button type="submit" class="primary-btn">Save timetable</button>
+                </form>
+
+                <form id="cfHolidayForm" class="cf-admin-card cf-admin-form">
+                    <h3>Holiday / closure</h3>
+                    <label>Holiday name<input name="title" maxlength="120" required></label>
+                    <div class="cf-admin-two">
+                        <label>Start date<input name="start_date" type="date" required></label>
+                        <label>End date<input name="end_date" type="date"></label>
+                    </div>
+                    <label>Applies to zone (optional)<select name="zone">
+                        <option value="">All zones</option><option value="Z01">Z01 · Square One</option>
+                        <option value="Z02">Z02 · Alpha Zone</option><option value="Z03">Z03 · Sportitorium</option>
+                        <option value="Z04">Z04 · Academic Blocks</option>
+                    </select></label>
+                    <label class="cf-admin-check"><input name="is_full_closure" type="checkbox"> Full closure for selected zone / all zones</label>
+                    <label>Notes (optional)<input name="description" maxlength="500"></label>
+                    <button type="submit" class="primary-btn">Save holiday</button>
+                </form>
+
+                <form id="cfEventForm" class="cf-admin-card cf-admin-form">
+                    <h3>Campus event</h3>
+                    <label>Event name<input name="title" maxlength="120" required></label>
+                    <label>Date<input name="start_date" type="date" required></label>
+                    <div class="cf-admin-two">
+                        <label>Start time<input name="start_time" type="time"></label>
+                        <label>End time<input name="end_time" type="time"></label>
+                    </div>
+                    <label>Zone<select name="zone" required>
+                        <option value="Z01">Z01 · Square One</option><option value="Z02">Z02 · Alpha Zone</option>
+                        <option value="Z03">Z03 · Sportitorium</option><option value="Z04">Z04 · Academic Blocks</option>
+                    </select></label>
+                    <label>Expected crowd<select name="expected_crowd" required>
+                        <option value="Low">Low</option><option value="Medium" selected>Medium</option><option value="High">High</option>
+                    </select></label>
+                    <label>Notes (optional)<input name="description" maxlength="500"></label>
+                    <button type="submit" class="primary-btn">Save event</button>
+                </form>
+            </div>
+            <p id="cfAdminMessage" role="status" class="cf-admin-message"></p>
+            <div class="cf-admin-card">
+                <h3>Saved campus schedule</h3>
+                <div id="cfAdminScheduleList">Loading schedule…</div>
+            </div>
+        </div>
+    </section>
+</div>
 
 <!-- REPORT PAGE -->
 
@@ -711,7 +819,37 @@
 <script src="{{ url_for('static', filename='analytics.js') }}"></script>
 
 <script src="{{ url_for('static', filename='ai-validation.js') }}"></script>
+<script src="{{ url_for('static', filename='schedule-admin.js') }}"></script>
 
+
+
+<style>
+.cf-admin-wrap { margin-top: 24px; }
+.cf-admin-card { background: var(--card, #fff); border: 1px solid rgba(100,116,139,.22); border-radius: 18px; padding: 22px; margin: 16px 0; }
+.cf-admin-card h3 { margin: 0 0 16px; }
+.cf-admin-form { display: grid; gap: 13px; }
+.cf-admin-form label { display: grid; gap: 6px; font-size: .9rem; font-weight: 600; }
+.cf-admin-form input, .cf-admin-form select { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #172033; font: inherit; }
+.cf-admin-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cf-admin-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 16px; align-items: start; }
+.cf-admin-toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.cf-admin-toolbar h3 { margin: 0; }
+.cf-admin-check { display:flex !important; grid-template-columns: auto 1fr; align-items:center; }
+.cf-admin-check input { width:auto; }
+.cf-admin-message, #cfAdminLoginMessage { min-height: 1.4em; }
+.cf-admin-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid #e2e8f0; }
+.cf-admin-row:last-child { border-bottom:0; }
+.cf-admin-row small { display:block; color:#64748b; margin-top:4px; }
+.cf-delete-btn { border:1px solid #ef4444; color:#b91c1c; background:#fff; padding:8px 12px; border-radius:9px; cursor:pointer; }
+.cf-forecast-day { border:1px solid rgba(100,116,139,.2); border-radius:14px; padding:15px; margin:12px 0; background:var(--card,#fff); }
+.cf-forecast-day h3 { margin:0 0 12px; }
+.cf-forecast-zones { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:9px; }
+.cf-forecast-zone { padding:11px; border-radius:10px; background:rgba(100,116,139,.08); }
+.cf-forecast-zone strong,.cf-forecast-zone span { display:block; }
+.cf-forecast-zone span { margin-top:5px; font-weight:700; }
+.cf-level-high { color:#dc2626; } .cf-level-medium { color:#b45309; } .cf-level-low { color:#15803d; }
+@media(max-width:600px){ .cf-admin-two { grid-template-columns:1fr; } .cf-admin-card { padding:16px; } }
+</style>
 
 <!-- PAGE NAVIGATION AND AI STYLING -->
 
@@ -904,7 +1042,8 @@ document.addEventListener("DOMContentLoaded", function () {
         "explore",
         "report",
         "insights",
-        "profile"
+        "profile",
+        "admin"
     ];
 
     function openPage(page) {
