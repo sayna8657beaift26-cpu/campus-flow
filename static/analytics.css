@@ -1,35 +1,20 @@
-/* CampusFlow historical analytics */
-.cf-intel{margin-top:22px}
-.cf-data-badge{font-size:9px;letter-spacing:1.3px;color:#68d9d0;border:1px solid #2c6570;border-radius:30px;padding:9px 12px;white-space:nowrap}
-.cf-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
-.cf-kpis article{padding:17px;background:#122942;border:1px solid #29435d;border-radius:12px;border-top:2px solid #4dd8c6}
-.cf-kpis span{display:block;color:#9fb3c9;font-size:9px;letter-spacing:1.3px;font-weight:700}
-.cf-kpis strong{display:block;font:700 27px "Space Grotesk",sans-serif;margin:8px 0;color:#edf5ff}
-.cf-kpis small{font-size:9px;color:#8197b0}
-.cf-chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
-.cf-chart-card{background:#10223a;border:1px solid #263d57;border-radius:13px;padding:19px;min-width:0;margin:14px 0}
-.cf-chart-card h3{font:600 15px "Space Grotesk",sans-serif;margin:0 0 17px}
-.cf-chart-card canvas{width:100%!important;height:250px!important}
-.cf-wide canvas{height:290px!important}
-.cf-chart-title{display:flex;justify-content:space-between;gap:12px;align-items:center}
-.cf-chart-title span{font-size:9px;color:#8298b1}
-.cf-heat-wrap{overflow-x:auto}
-.cf-heat{width:100%;min-width:680px;border-spacing:4px;border-collapse:separate}
-.cf-heat th{font-size:9px;color:#9fb2c7;padding:6px 3px}
-.cf-heat th:first-child{text-align:left}
-.cf-heat td{height:28px;border-radius:5px;text-align:center;font-size:9px;color:#071426;font-weight:800;min-width:20px}
-.cf-explainer{padding:13px 15px;background:#132d45;border:1px solid #2a5968;border-radius:10px;color:#a9bdd1;font-size:11px;line-height:1.65;margin:0 0 16px}
-.cf-explainer strong{color:#5bd9ce}
-.cf-seven-day{display:grid;gap:13px}
-.cf-day{background:#10223a;border:1px solid #263d57;border-radius:13px;padding:15px}
-.cf-day-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.cf-day-head strong{font:600 15px "Space Grotesk",sans-serif}
-.cf-day-head span{color:#91a6bf;font-size:10px}
-.cf-day-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-.cf-day-zone{background:#0b192b;border:1px solid #263d57;border-radius:10px;padding:11px;min-width:0}
-.cf-day-zone h4{font-size:10px;color:#dce8f5;margin:0 0 8px}
-.cf-slot{display:flex;justify-content:space-between;gap:4px;padding:6px 0;border-top:1px solid #21364d;font-size:9px;color:#9db0c5}
-.cf-slot b{color:#eaf1fb}
-.cf-day-zone small{display:block;color:#788fa8;font-size:8px;line-height:1.4;margin:-2px 0 5px}
-@media(max-width:850px){.cf-kpis{grid-template-columns:repeat(2,1fr)}.cf-day-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.cf-chart-grid{grid-template-columns:1fr}.cf-kpis article{padding:13px}.cf-kpis strong{font-size:23px}.cf-chart-card{padding:14px}.cf-day-grid{grid-template-columns:1fr 1fr}.cf-data-badge{font-size:7px;padding:7px}.cf-day{padding:11px}}
+
+/* CampusFlow analytics controls and interactive heatmap */
+.cf-analytics-tools{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:18px 0 22px;padding:15px;border:1px solid rgba(130,170,210,.18);border-radius:14px;background:rgba(17,39,63,.72)}
+.cf-filter-label{display:flex;flex-direction:column;gap:7px;color:#91a7bf;font-size:10px;font-weight:800;letter-spacing:.12em}
+.cf-filter-label select{min-width:160px;padding:10px 12px;border:1px solid rgba(130,170,210,.28);border-radius:9px;background:#10243b;color:#eaf3ff;font:inherit;letter-spacing:normal}
+.cf-export-actions{display:flex;gap:8px;flex-wrap:wrap}
+.cf-export-actions button{padding:10px 13px;border:1px solid rgba(77,216,198,.35);border-radius:9px;background:rgba(77,216,198,.1);color:#b9fff2;font-weight:700;cursor:pointer}
+.cf-export-actions button:hover{background:rgba(77,216,198,.2)}
+#cfFilterStatus{flex-basis:100%;color:#91a7bf;font-size:11px}
+.cf-heat{width:100%;border-collapse:separate;border-spacing:3px;font-size:10px;color:#b8c9dc}
+.cf-heat th{padding:5px 3px;white-space:nowrap}
+.cf-heat-cell{width:100%;min-width:20px;min-height:25px;padding:3px;border:1px solid rgba(130,170,210,.1);border-radius:4px;color:#eafcff;font-size:10px;cursor:pointer}
+.cf-heat-cell:hover,.cf-heat-cell:focus{outline:2px solid #4dd8c6;outline-offset:1px}
+.cf-heat-dialog{width:min(520px,calc(100% - 28px));max-height:80vh;padding:22px;border:1px solid rgba(77,216,198,.4);border-radius:16px;background:#10243b;color:#eaf3ff}
+.cf-heat-dialog::backdrop{background:rgba(2,9,20,.78)}
+.cf-dialog-close{float:right;border:0;background:transparent;color:#eaf3ff;font-size:26px;cursor:pointer}
+.cf-heat-report{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(130,170,210,.14);font-size:12px}
+.cf-heat-report span{color:#91a7bf;text-align:right}
+@media(max-width:600px){.cf-analytics-tools{align-items:stretch}.cf-filter-label select{width:100%}.cf-export-actions button{flex:1}.cf-heat-wrap{overflow-x:auto}.cf-heat{min-width:680px}}
+@media print{body{background:#fff!important;color:#111!important}.cf-analytics-tools,.mobile-tabbar,.desktop-nav,.topbar-status{display:none!important}.page-view{display:none!important}.page-view.active{display:block!important}.cf-chart-card,.analytics-chart,.cf-kpis article{break-inside:avoid;background:#fff!important;color:#111!important;border:1px solid #bbb!important}.cf-intel{break-inside:avoid}}
