@@ -10,6 +10,8 @@
         Z04: 'Academic Blocks'
     };
 
+    let refreshInProgress = false;
+
     // HTML safety
     const escapeHTML = value =>
         String(value ?? '').replace(/[&<>"']/g, ch => ({
@@ -20,7 +22,7 @@
             "'": '&#39;'
         }[ch]));
 
-    // API request function
+    // API request
     async function getJSON(url, options = {}) {
 
         const response = await fetch(url, {
@@ -45,7 +47,7 @@
         return data;
     }
 
-    // Save AI predictions into shared Supabase database
+    // Save only one prediction per zone per 15-minute cycle
     async function capturePredictions() {
 
         const payload = await getJSON('/api/ai/predictions');
@@ -54,34 +56,29 @@
             ? payload.predictions
             : [];
 
-        const predictedAt = new Date();
+        const now = new Date();
+        const cycleMs = 15 * 60 * 1000;
+
+        // Same target timestamp for all refreshes in this cycle
+        const targetAt = new Date(
+            (Math.floor(now.getTime() / cycleMs) + 1) * cycleMs
+        ).toISOString();
+
+        const predictionTime = new Date(
+            Math.floor(now.getTime() / cycleMs) * cycleMs
+        ).toISOString();
 
         for (const item of predictions) {
 
             if (!item.zone || !item.predicted_crowd) continue;
 
-            const minutesAhead = Number(item.minutes_ahead || 15);
-
-            // Generate valid ISO timestamp
-            const targetAt = new Date(
-                predictedAt.getTime() +
-                minutesAhead * 60 * 1000
-            ).toISOString();
-
             await getJSON('/api/ai/validation/predictions', {
-
                 method: 'POST',
-
                 body: JSON.stringify({
-
                     zone: item.zone,
-
                     predicted_crowd: item.predicted_crowd,
-
-                    predicted_at: predictedAt.toISOString(),
-
+                    predicted_at: predictionTime,
                     target_at: targetAt
-
                 })
             });
         }
@@ -103,9 +100,7 @@
         if (!anchor) return null;
 
         panel = document.createElement('section');
-
         panel.id = 'cf-ai-validation-panel';
-
         panel.className = 'panel-section cf-intel';
 
         panel.style.cssText = `
@@ -122,12 +117,15 @@
         return panel;
     }
 
-    // Dashboard refresh
+    // Refresh dashboard
     async function refreshDashboard() {
 
-        const panel = ensurePanel();
+        if (refreshInProgress) return;
 
+        const panel = ensurePanel();
         if (!panel) return;
+
+        refreshInProgress = true;
 
         panel.innerHTML = `
             <p style="color:#a9bfd5">
@@ -137,10 +135,8 @@
 
         try {
 
-            // Save latest predictions
             await capturePredictions();
 
-            // Get shared validation statistics
             const data = await getJSON(
                 '/api/ai/validation/stats'
             );
@@ -149,7 +145,6 @@
                 ? '—'
                 : `${data.match_rate}%`;
 
-            // Generate prediction cards
             const cards = (data.predictions || [])
                 .slice(0, 12)
                 .map(row => {
@@ -191,7 +186,6 @@
                                 justify-content:space-between;
                                 gap:8px;
                             ">
-
                                 <strong>
                                     ${escapeHTML(
                                         ZONE_NAMES[row.zone] || row.zone
@@ -199,7 +193,6 @@
                                 </strong>
 
                                 <small>${badge}</small>
-
                             </div>
 
                             <p style="
@@ -230,7 +223,6 @@
                 })
                 .join('');
 
-            // Dashboard UI
             panel.innerHTML = `
 
                 <div style="
@@ -285,8 +277,7 @@
 
                 <div style="
                     display:grid;
-                    grid-template-columns:
-                    repeat(auto-fit,minmax(130px,1fr));
+                    grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
                     gap:10px;
                     margin:18px 0;
                 ">
@@ -331,16 +322,13 @@
 
                 <div style="
                     display:grid;
-                    grid-template-columns:
-                    repeat(auto-fit,minmax(210px,1fr));
+                    grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
                     gap:10px;
                 ">
-
                     ${
                         cards ||
                         '<p style="color:#a9bfd5">Waiting for the first AI forecast...</p>'
                     }
-
                 </div>
 
                 <p style="
@@ -351,10 +339,8 @@
                 ">
                     ${escapeHTML(data.note || '')}
                 </p>
-
             `;
 
-            // Refresh button
             document
                 .getElementById('cfAiValidationRefresh')
                 ?.addEventListener('click', refreshDashboard);
@@ -362,7 +348,6 @@
         } catch (error) {
 
             panel.innerHTML = `
-
                 <h2>Prediction vs Actual</h2>
 
                 <p style="color:#ffb7b7">
@@ -376,12 +361,14 @@
                 >
                     Try again
                 </button>
-
             `;
 
             document
                 .getElementById('cfAiValidationRefresh')
                 ?.addEventListener('click', refreshDashboard);
+
+        } finally {
+            refreshInProgress = false;
         }
     }
 
