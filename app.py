@@ -221,6 +221,40 @@ def get_predictions():
         return jsonify({"error": "Could not load predictions", "details": str(exc)}), 500
 
 
+@app.route("/api/ai/predictions", methods=["GET"])
+def get_ai_predictions():
+    try:
+        reports = get_all_reports()
+
+        model, model_status = train_campus_model(reports)
+
+        if model is None:
+            return jsonify({
+                "status": "insufficient_data",
+                "message": model_status.get(
+                    "message", "More historical reports are required."
+                ),
+                "training_reports": model_status.get("training_reports", 0),
+                "predictions": []
+            })
+
+        predictions = predict_future(model, minutes_ahead=15)
+
+        return jsonify({
+            "status": "experimental",
+            "model": model_status,
+            "predictions": predictions,
+            "note": "Experimental AI predictions based on submitted campus reports."
+        })
+
+    except Exception as exc:
+        app.logger.exception("Could not generate AI predictions")
+        return jsonify({
+            "error": "Could not generate AI predictions",
+            "details": str(exc)
+        }), 500
+
+
 @app.route("/api/analytics", methods=["GET"])
 def get_analytics():
     try:
