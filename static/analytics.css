@@ -68,3 +68,34 @@
   #historical-insights .cf-chart-card,
   #historical-insights .analytics-chart{break-inside:avoid}
 }
+/* Mobile analytics layout fix */
+@media (max-width: 600px) {
+
+  .cf-chart-card,
+  .cf-analytics-card {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+
+  .cf-chart-card h3,
+  .cf-analytics-card h3 {
+    font-size: 15px;
+    line-height: 1.4;
+    margin-bottom: 10px;
+    text-align: left;
+  }
+
+  #cfHourlyChart,
+  #cfWeekChart,
+  #cfZoneHourChart {
+    width: 100% !important;
+    max-height: 190px !important;
+  }
+
+  .cf-heat {
+    font-size: 9px;
+  }
+}
