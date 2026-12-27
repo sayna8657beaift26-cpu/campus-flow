@@ -210,3 +210,27 @@
         border-spacing: 2px;
     }
 }
+.analytics-chart {
+    min-width: 0;
+    position: relative;
+}
+
+.analytics-chart h3 {
+    text-align: left;
+    display: block;
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+.analytics-chart canvas {
+    width: 100% !important;
+    max-height: 260px;
+}
+
+@media (max-width: 600px) {
+
+    .analytics-chart canvas {
+        max-height: 210px;
+    }
+
+}
