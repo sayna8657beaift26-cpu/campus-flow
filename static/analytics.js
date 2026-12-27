@@ -86,7 +86,11 @@ function drawChart(id, type, labels, datasets, stacked = false) {
   chartRefs[id] = new Chart(canvas, {
     type, data: {labels, datasets},
     options: {
-      responsive: true, maintainAspectRatio: false,
+      responsive: true,
+      maintainAspectRatio: true,
+      aspectRatio: 2,
+      animation: false,
+      resizeDelay: 150,
       interaction: {mode: "index", intersect: false},
       plugins: {legend: {labels: {color: "#a9bdd2", font: {size: 10}, boxWidth: 10}}},
       scales: {
