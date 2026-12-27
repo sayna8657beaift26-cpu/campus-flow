@@ -68,3 +68,145 @@
   #historical-insights .cf-chart-card,
   #historical-insights .analytics-chart{break-inside:avoid}
 }
+/* CAMPUSFLOW ANALYTICS LAYOUT FIX */
+
+#historical-insights {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+#historical-insights * {
+    box-sizing: border-box;
+}
+
+#historical-insights .cf-analytics-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px;
+    margin: 18px 0;
+    border-radius: 14px;
+}
+
+#historical-insights .cf-kpis,
+#historical-insights .cf-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0 26px;
+}
+
+#historical-insights .cf-kpis > *,
+#historical-insights .cf-kpi-grid > * {
+    min-width: 0;
+    padding: 14px;
+    border-radius: 12px;
+}
+
+#historical-insights h2,
+#historical-insights h3 {
+    line-height: 1.4;
+    margin: 22px 0 14px;
+}
+
+#historical-insights canvas {
+    display: block;
+    width: 100% !important;
+    max-width: 100%;
+}
+
+#historical-insights .cf-chart,
+#historical-insights .cf-chart-card,
+#historical-insights .analytics-chart {
+    position: relative;
+    width: 100%;
+    height: 260px;
+    min-height: 0;
+    margin: 18px 0 30px;
+    padding: 14px;
+    overflow: hidden;
+}
+
+#historical-insights #cfHourlyChart {
+    max-height: 220px;
+}
+
+#historical-insights #cfWeekChart {
+    max-height: 210px;
+}
+
+#historical-insights #cfZoneHourChart {
+    max-height: 240px;
+}
+
+#historical-insights .cf-heat {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 3px;
+    font-size: 11px;
+}
+
+#historical-insights .cf-heat th {
+    padding: 5px 2px;
+    color: #a9bdd2;
+}
+
+#historical-insights .cf-heat-cell {
+    width: 100%;
+    min-width: 15px;
+    min-height: 22px;
+    border: 0;
+    border-radius: 4px;
+    color: white;
+    cursor: pointer;
+}
+
+#historical-insights .cf-day-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+#historical-insights .cf-day-zone {
+    min-width: 0;
+    padding: 12px;
+    border-radius: 12px;
+}
+
+@media (max-width: 700px) {
+    #historical-insights .cf-kpis,
+    #historical-insights .cf-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    #historical-insights .cf-analytics-tools {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    #historical-insights .cf-export-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    #historical-insights .cf-chart,
+    #historical-insights .cf-chart-card,
+    #historical-insights .analytics-chart {
+        height: 230px;
+        margin: 14px 0 24px;
+        padding: 8px;
+    }
+
+    #historical-insights .cf-day-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #historical-insights .cf-heat {
+        font-size: 9px;
+        border-spacing: 2px;
+    }
+}
