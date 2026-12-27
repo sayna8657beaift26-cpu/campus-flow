@@ -18,3 +18,27 @@
 .cf-heat-report span{color:#91a7bf;text-align:right}
 @media(max-width:600px){.cf-analytics-tools{align-items:stretch}.cf-filter-label select{width:100%}.cf-export-actions button{flex:1}.cf-heat-wrap{overflow-x:auto}.cf-heat{min-width:680px}}
 @media print{body{background:#fff!important;color:#111!important}.cf-analytics-tools,.mobile-tabbar,.desktop-nav,.topbar-status{display:none!important}.page-view{display:none!important}.page-view.active{display:block!important}.cf-chart-card,.analytics-chart,.cf-kpis article{break-inside:avoid;background:#fff!important;color:#111!important;border:1px solid #bbb!important}.cf-intel{break-inside:avoid}}
+
+
+/* Prevent Chart.js canvas resize/animation loops on the Insights page */
+#cfHourlyChart,
+#cfWeekChart,
+#cfZoneHourChart,
+#zoneChart,
+#dailyChart {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: 280px !important;
+}
+#historical-insights canvas,
+#historical-insights .cf-chart-card canvas,
+#historical-insights .analytics-chart canvas {
+  max-width: 100% !important;
+}
+#historical-insights .cf-chart-card,
+#historical-insights .analytics-chart {
+  min-width: 0;
+  overflow: hidden;
+}
