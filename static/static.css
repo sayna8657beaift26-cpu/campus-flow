@@ -32,3 +32,33 @@ footer{padding:25px 0 35px;border-top:1px solid #1d2d43;color:#8294ad;font-size:
  .campus-map{height:360px}
 }
 @media(max-width:420px){.zone-grid{grid-template-columns:1fr 1fr}.hero h1{font-size:39px}.report-intro h2{font-size:32px}}
+/* CAMPUS MAP FIX */
+#campusMap {
+    width: 100% !important;
+    height: 420px !important;
+    min-height: 420px !important;
+    position: relative !important;
+    overflow: hidden !important;
+    border-radius: 12px;
+    background: #142b45;
+    z-index: 1;
+}
+
+#campusMap .leaflet-pane,
+#campusMap .leaflet-tile,
+#campusMap .leaflet-marker-icon,
+#campusMap .leaflet-marker-shadow {
+    max-width: none !important;
+    max-height: none !important;
+}
+
+#campusMap img {
+    max-width: none !important;
+}
+
+@media (max-width: 600px) {
+    #campusMap {
+        height: 350px !important;
+        min-height: 350px !important;
+    }
+}
