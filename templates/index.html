@@ -9,9 +9,72 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='analytics.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='theme-overrides.css') }}">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+
+    <style>
+        /* CampusFlow launch screen */
+        #campusflow-splash {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 22px;
+            padding: 28px;
+            background: #ffffff;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity .25s ease, visibility .25s ease;
+        }
+        #campusflow-splash.is-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        #campusflow-splash img {
+            display: block;
+            width: min(260px, 72vw);
+            height: auto;
+            max-height: 150px;
+            object-fit: contain;
+        }
+        .cf-splash-loader {
+            width: 42px;
+            height: 42px;
+            border: 4px solid #dbeafe;
+            border-top-color: #1769d2;
+            border-radius: 50%;
+            animation: cf-splash-spin .8s linear infinite;
+        }
+        .cf-splash-caption {
+            margin: 0;
+            color: #173b70;
+            font: 600 13px/1.5 Arial, sans-serif;
+            letter-spacing: .04em;
+        }
+        @keyframes cf-splash-spin { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) {
+            .cf-splash-loader { animation-duration: 1.8s; }
+            #campusflow-splash { transition: none; }
+        }
+    </style>
+
 </head>
 
 <body>
+
+<div id="campusflow-splash" role="status" aria-label="Loading CampusFlow">
+    <img
+        src="https://www.chitkara.edu.in/chitkara-university-logo.png"
+        alt="Chitkara University"
+        fetchpriority="high"
+        decoding="async"
+    >
+    <div class="cf-splash-loader" aria-hidden="true"></div>
+    <p class="cf-splash-caption">POWERED BY CAMPUSFLOW</p>
+</div>
+
 
 <header class="topbar app-topbar">
     <a class="brand" href="#home" data-page-link="home">
@@ -1555,6 +1618,32 @@ document.addEventListener("DOMContentLoaded", function () {
     .chitkara-hero-logo { width: 220px !important; }
 }
 </style>
+
+
+<script>
+(function () {
+    const splash = document.getElementById("campusflow-splash");
+    if (!splash) return;
+
+    let hidden = false;
+    function hideSplash() {
+        if (hidden) return;
+        hidden = true;
+        splash.classList.add("is-hidden");
+        window.setTimeout(() => splash.remove(), 350);
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => {
+            window.setTimeout(hideSplash, 450);
+        }, { once: true });
+    } else {
+        window.setTimeout(hideSplash, 450);
+    }
+
+    window.setTimeout(hideSplash, 5000);
+})();
+</script>
 
 </body>
 </html>
