@@ -315,6 +315,140 @@
 
 
 <!-- ADMIN PAGE: only authenticated founders can edit schedule -->
+
+
+<!-- RESTORED ANALYTICS GRAPHS -->
+<section class="panel-section" id="analytics">
+
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">CAMPUS PULSE</div>
+                <h2>Analytics overview</h2>
+                <p>A snapshot of submitted crowd reports.</p>
+            </div>
+
+            <span class="map-badge">REPORT INSIGHTS</span>
+        </div>
+
+
+        <div class="analytics-cards">
+
+            <div class="analytics-card">
+                <span>Total reports</span>
+                <p id="totalReports">0</p>
+                <small>All submitted updates</small>
+            </div>
+
+            <div class="analytics-card high">
+                <span>High crowd</span>
+                <p id="highReports">0</p>
+                <small>High-level reports</small>
+            </div>
+
+            <div class="analytics-card medium">
+                <span>Medium crowd</span>
+                <p id="mediumReports">0</p>
+                <small>Medium-level reports</small>
+            </div>
+
+            <div class="analytics-card low">
+                <span>Low crowd</span>
+                <p id="lowReports">0</p>
+                <small>Low-level reports</small>
+            </div>
+
+        </div>
+
+
+        <div class="charts-grid">
+
+            <div class="analytics-chart">
+                <h3>Reports by zone</h3>
+                <canvas id="zoneChart"></canvas>
+            </div>
+
+            <div class="analytics-chart">
+                <h3>Daily report activity</h3>
+                <canvas id="dailyChart"></canvas>
+            </div>
+
+        </div>
+
+    </section>
+<section class="panel-section cf-intel" id="historical-insights">
+
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">CAMPUSFLOW INTELLIGENCE</div>
+                <h2>Historical crowd patterns</h2>
+                <p>Analysis of reports already stored in Supabase.</p>
+            </div>
+
+            <span class="cf-data-badge">HISTORICAL DATA</span>
+        </div>
+
+
+        <div class="cf-kpis">
+
+            <article>
+                <span>REPORTS ANALYSED</span>
+                <strong id="cfTotal">—</strong>
+            </article>
+
+            <article>
+                <span>BUSIEST HOUR</span>
+                <strong id="cfPeak">—</strong>
+                <small id="cfPeakCount"></small>
+            </article>
+
+            <article>
+                <span>WEEKDAY REPORTS</span>
+                <strong id="cfWeekday">—</strong>
+            </article>
+
+            <article>
+                <span>WEEKEND REPORTS</span>
+                <strong id="cfWeekend">—</strong>
+            </article>
+
+        </div>
+
+
+        <div class="cf-chart-grid">
+
+            <article class="cf-chart-card">
+                <h3>24-hour crowd activity</h3>
+                <canvas id="cfHourlyChart"></canvas>
+            </article>
+
+            <article class="cf-chart-card">
+                <h3>Weekday vs weekend</h3>
+                <canvas id="cfWeekChart"></canvas>
+            </article>
+
+        </div>
+
+
+        <article class="cf-chart-card cf-wide">
+            <h3>Zone-wise hourly report activity</h3>
+            <canvas id="cfZoneHourChart"></canvas>
+        </article>
+
+
+        <article class="cf-chart-card cf-wide">
+
+            <div class="cf-chart-title">
+                <h3>Zone × hour activity map</h3>
+                <span>Numbers show report count</span>
+            </div>
+
+            <div class="cf-heat-wrap">
+                <div id="cfHeatmap">Loading heatmap…</div>
+            </div>
+
+        </article>
+
+    </section>
 <div class="page-view" id="page-admin" data-page="admin">
     <section class="panel-section cf-admin-wrap">
         <div class="section-heading">
