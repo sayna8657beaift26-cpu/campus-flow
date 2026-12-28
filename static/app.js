@@ -35,6 +35,7 @@ async function loadZoneStatus() {
                 "High": "crowd-high",
                 "Medium": "crowd-medium",
                 "Low": "crowd-low",
+                "Very Low": "crowd-low",
                 "No recent reports": "crowd-none",
                 "No reports": "crowd-none"
             };
@@ -60,8 +61,12 @@ async function loadZoneStatus() {
                 : "Reports counted in last hour: 0";
 
             const studentEstimate = document.createElement("p");
-            studentEstimate.textContent = zone.status === "recent" && zone.estimated_students
-                ? `Estimated students (based on reported level): ${zone.estimated_students}`
+            const estimateRanges = zone.zone === "Z02" || zone.zone === "Z03"
+                ? { "High": "70–80", "Medium": "50–55", "Very Low": "30–35" }
+                : { "High": "200–250", "Medium": "130–150", "Low": "80–100" };
+            const estimated = zone.estimated_students || estimateRanges[zone.crowd];
+            studentEstimate.textContent = zone.status === "recent" && estimated
+                ? `Estimated students (based on reported level): ${estimated}`
                 : "Estimated students: Not available";
 
             const updated = document.createElement("p");
@@ -128,6 +133,21 @@ async function loadReports() {
     }
 }
 
+
+// Crowd options depend on the selected zone.
+const zoneSelect = document.getElementById("zone");
+const crowdSelect = document.getElementById("crowd");
+function updateCrowdOptions() {
+    if (!zoneSelect || !crowdSelect) return;
+    const specialZone = ["Z02", "Z03"].includes(zoneSelect.value);
+    const options = specialZone
+        ? [["Very Low", "Very Low · 30–35 students"], ["Medium", "Medium · 50–55 students"], ["High", "High · 70–80 students"]]
+        : [["Low", "Low · Easy to move"], ["Medium", "Medium · Some crowd"], ["High", "High · Very crowded"]];
+    crowdSelect.innerHTML = '<option value="">Choose crowd level</option>' +
+        options.map(([value, label]) => `<option value="${value}">${label}</option>`).join("");
+}
+zoneSelect?.addEventListener("change", updateCrowdOptions);
+updateCrowdOptions();
 
 // Submit crowd report
 if (form) {
@@ -305,7 +325,7 @@ let zoneMapMarkers = {};
 let activeMapLayer = "satellite";
 
 function crowdColour(level) {
-    return ({ High: "#dc2626", Medium: "#d97706", Low: "#16a34a", Off: "#64748b", "No reports": "#64748b" })[level] || "#64748b";
+    return ({ High: "#dc2626", Medium: "#d97706", Low: "#16a34a", "Very Low": "#16a34a", Off: "#64748b", "No reports": "#64748b" })[level] || "#64748b";
 }
 
 function initCampusMap() {
