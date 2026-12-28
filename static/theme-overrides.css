@@ -194,46 +194,35 @@ footer, .footer-brand { color:var(--cf-muted) !important; }
 }
 
 
-/* Homepage layout recovery — scoped to Home only */
+/* =========================================================
+   HOMEPAGE LAYOUT — reference-inspired, existing colors kept
+   White + Royal Blue palette remains unchanged.
+   Scoped to Home so other pages are not affected.
+   ========================================================= */
+
+/* Desktop: spacious two-column hero with the illustration visible */
 #page-home .hero {
   display: grid !important;
-  grid-template-columns: minmax(0, 1.08fr) minmax(280px, .92fr) !important;
+  grid-template-columns: minmax(0, 1.05fr) minmax(300px, .95fr) !important;
   align-items: center !important;
-  gap: clamp(24px, 4vw, 68px) !important;
+  gap: clamp(24px, 4vw, 64px) !important;
   width: 100% !important;
-  min-height: 430px !important;
+  min-height: 440px !important;
   margin: 24px 0 30px !important;
-  padding: clamp(34px, 4.5vw, 72px) clamp(28px, 4.5vw, 70px) !important;
-  border-radius: 24px !important;
+  padding: clamp(34px, 4.5vw, 68px) !important;
+  border-radius: 26px !important;
   overflow: hidden !important;
 }
 #page-home .hero-copy {
   display: block !important;
   min-width: 0 !important;
-  max-width: 760px !important;
-}
-#page-home .hero-art {
-  display: grid !important;
-  position: relative !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  min-height: 290px !important;
-  height: 320px !important;
-  place-items: center !important;
-}
-#page-home .hero-core {
-  display: flex !important;
-  width: 150px !important;
-  height: 150px !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  border-radius: 42px !important;
+  max-width: 700px !important;
 }
 #page-home .hero h1 {
-  margin: 0 !important;
-  font-size: clamp(44px, 5.2vw, 76px) !important;
+  margin: 0 0 18px !important;
+  font-size: clamp(44px, 5vw, 72px) !important;
   line-height: 1.04 !important;
+  letter-spacing: -.045em !important;
 }
 #page-home .hero-copy > p {
   max-width: 640px !important;
@@ -243,14 +232,50 @@ footer, .footer-brand { color:var(--cf-muted) !important; }
   display: flex !important;
   align-items: center !important;
   flex-wrap: wrap !important;
-  gap: 15px 24px !important;
-  margin-top: 27px !important;
+  gap: 14px 22px !important;
+  margin-top: 26px !important;
 }
+#page-home .hero-art {
+  display: grid !important;
+  position: relative !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 320px !important;
+  height: 340px !important;
+  place-items: center !important;
+  overflow: visible !important;
+}
+#page-home .hero-core {
+  display: flex !important;
+  width: 158px !important;
+  height: 158px !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 42px !important;
+}
+#page-home .float-tag {
+  z-index: 3 !important;
+  white-space: nowrap !important;
+}
+#page-home .tag-one { top: 35% !important; right: -2% !important; }
+#page-home .tag-two { bottom: 22% !important; left: -3% !important; }
+
+/* Campus zones section */
 #page-home .section-block {
   width: 100% !important;
   margin: 24px 0 !important;
-  padding: clamp(22px, 3vw, 38px) !important;
-  border-radius: 20px !important;
+  padding: clamp(24px, 3vw, 40px) !important;
+  border-radius: 22px !important;
+}
+#page-home .section-heading {
+  align-items: flex-end !important;
+  gap: 22px !important;
+}
+#page-home .section-heading h2 {
+  margin: 10px 0 !important;
+  font-size: clamp(30px, 3.5vw, 46px) !important;
+  letter-spacing: -.025em !important;
 }
 #page-home .zone-grid {
   display: grid !important;
@@ -261,39 +286,143 @@ footer, .footer-brand { color:var(--cf-muted) !important; }
 #page-home .zone-tile {
   min-width: 0 !important;
   padding: 22px !important;
-  border-radius: 16px !important;
+  border-radius: 17px !important;
 }
+
+/* Tablet */
 @media (max-width: 1050px) {
   #page-home .hero {
-    grid-template-columns: minmax(0, 1fr) minmax(230px, .8fr) !important;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, .8fr) !important;
   }
   #page-home .zone-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
+
+/* Mobile: reference-style vertical flow, without changing the palette */
 @media (max-width: 760px) {
   #page-home .hero {
-    grid-template-columns: minmax(0, 1fr) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
     min-height: 0 !important;
+    margin: 12px 0 18px !important;
+    padding: 28px 22px 18px !important;
+    border-radius: 0 0 22px 22px !important;
+  }
+  #page-home .hero-copy {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  #page-home .hero h1 {
+    font-size: clamp(39px, 10vw, 58px) !important;
+    line-height: 1.06 !important;
+  }
+  #page-home .hero-copy > p {
+    font-size: 16px !important;
+    line-height: 1.65 !important;
+  }
+  #page-home .hero-actions {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) !important;
+    align-items: center !important;
+    gap: 12px !important;
+    margin-top: 22px !important;
+  }
+  #page-home .hero-actions .primary-btn {
+    min-height: 66px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 14px 18px !important;
+    border-radius: 17px !important;
+  }
+  #page-home .hero-actions .text-btn {
+    display: block !important;
+    padding: 10px 4px !important;
+    line-height: 1.45 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  #page-home .hero-note {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
     gap: 8px !important;
-    margin: 14px 0 18px !important;
-    padding: 29px 21px 22px !important;
-    border-radius: 19px !important;
+    margin-top: 22px !important;
+    font-size: 13px !important;
   }
   #page-home .hero-art {
-    min-height: 205px !important;
-    height: 205px !important;
+    display: grid !important;
+    width: 100% !important;
+    min-height: 300px !important;
+    height: 300px !important;
+    margin: 4px auto 0 !important;
+    place-items: center !important;
   }
   #page-home .hero-core {
-    width: 118px !important;
-    height: 118px !important;
-    border-radius: 34px !important;
+    width: 142px !important;
+    height: 142px !important;
+    border-radius: 38px !important;
+  }
+  #page-home .orb,
+  #page-home .orbit {
+    display: block !important;
+  }
+  #page-home .tag-one { top: 30% !important; right: 0 !important; }
+  #page-home .tag-two { bottom: 20% !important; left: 0 !important; }
+
+  #page-home .section-block {
+    margin: 16px 0 !important;
+    padding: 26px 20px !important;
+    border-radius: 0 !important;
+  }
+  #page-home .section-heading {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 14px !important;
+  }
+  #page-home .section-heading h2 {
+    font-size: 36px !important;
+    line-height: 1.12 !important;
   }
   #page-home .zone-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  #page-home .zone-card,
+  #page-home .zone-tile {
+    padding: 16px !important;
+  }
+
+  /* Keep the existing mobile bottom navigation, styled in the same blue palette */
+  .mobile-tabbar {
+    position: fixed !important;
+    z-index: 1000 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    display: flex !important;
+    padding: 8px max(10px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)) !important;
+  }
+  body {
+    padding-bottom: 76px !important;
   }
 }
-@media (max-width: 480px) {
+@media (max-width: 420px) {
+  #page-home .hero-actions {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  #page-home .hero-actions .text-btn {
+    padding: 8px 2px !important;
+  }
+  #page-home .hero-art {
+    min-height: 260px !important;
+    height: 260px !important;
+  }
   #page-home .zone-grid {
     grid-template-columns: minmax(0, 1fr) !important;
   }
