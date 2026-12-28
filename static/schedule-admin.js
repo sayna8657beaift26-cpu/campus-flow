@@ -65,10 +65,54 @@
   }
   async function loadForecast() {
     const root = $("cfTenDayForecast"); if (!root) return;
+    const zones = [
+      ["Z01", "Square One"], ["Z02", "Alpha Zone"],
+      ["Z03", "Sportitorium"], ["Z04", "Academic Blocks"]
+    ];
+    const levelClass = level => level ? String(level).toLowerCase().replace(/[^a-z-]/g, "") : "none";
+    const levelRank = { Low: 1, Medium: 2, High: 3 };
+    const cell = z => {
+      const level = z && z.level ? z.level : "";
+      const status = z && z.status === "Campus closed" ? "Closed" : (level ? "Scheduled" : "No schedule");
+      return `<span class="cf-forecast-cell ${levelClass(level)}">${escapeHTML(level || "—")}<small>${status}</small></span>`;
+    };
     try {
       const data = await api("/api/forecast/10-days");
-      root.innerHTML = data.forecast.map(day => `<article class="cf-forecast-day"><h3>${escapeHTML(day.day)}, ${escapeHTML(day.date)}</h3><div class="cf-forecast-zones">${day.zones.map(z => `<div class="cf-forecast-zone"><strong>${escapeHTML(z.zone)} · ${escapeHTML(z.name)}</strong><span class="cf-level-${z.level ? z.level.toLowerCase().replace(/[^a-z-]/g, "") : "none"}">${escapeHTML(z.level || "No schedule")}${z.status === "Campus closed" ? " · Closed" : ""}</span><small>${escapeHTML(z.reason)}</small></div>`).join("")}</div></article>`).join("");
-    } catch (err) { root.textContent = err.message; }
+      const days = Array.isArray(data.forecast) ? data.forecast : [];
+      if (!days.length) {
+        root.innerHTML = `<div class="cf-forecast-empty">No timetable forecast is available yet. Add a timetable, holiday or event from Admin to see it here.</div>`;
+        return;
+      }
+      const firstDay = days[0];
+      const firstZones = zones.map(([code, name]) => (firstDay.zones || []).find(z => z.zone === code) || {zone:code,name,level:"",status:"No timetable",reason:""});
+      const allZoneEntries = days.flatMap(day => day.zones || []);
+      const scheduledEntries = allZoneEntries.filter(z => z.level || (z.status && z.status !== "No timetable")).length;
+      const levels = allZoneEntries.map(z => z.level).filter(Boolean);
+      const overall = levels.length ? levels.reduce((best, level) => (levelRank[level] || 0) > (levelRank[best] || 0) ? level : best, "Low") : "No scheduled level";
+      const prettyDate = value => {
+        const d = new Date(`${value}T00:00:00`);
+        return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString("en-IN", {day:"2-digit",month:"short",year:"numeric"});
+      };
+      const zoneCards = firstZones.map(z => `<article class="cf-forecast-zone-card"><div class="zone-code">${escapeHTML(z.zone)} ZONE</div><h3>${escapeHTML(z.name)}</h3><div class="zone-status">${escapeHTML(z.status || "No timetable")}${z.reason ? ` · ${escapeHTML(z.reason)}` : ""}</div><span class="cf-forecast-level ${levelClass(z.level)}">${escapeHTML(z.level || "No schedule")}</span></article>`).join("");
+      const rows = days.map((day, index) => {
+        const byZone = new Map((day.zones || []).map(z => [z.zone, z]));
+        const rowZones = zones.map(([code]) => byZone.get(code) || {level:"",status:"No timetable"});
+        const count = rowZones.filter(z => z.level || (z.status && z.status !== "No timetable")).length;
+        const dayLevels = rowZones.map(z => z.level).filter(Boolean);
+        const dayOverall = dayLevels.length ? dayLevels.reduce((best, level) => (levelRank[level] || 0) > (levelRank[best] || 0) ? level : best, "Low") : "—";
+        return `<tr${index === 0 ? ' class="is-next-day"' : ""}><td>${escapeHTML(prettyDate(day.date))}</td><td>${escapeHTML(day.day || "")}</td>${rowZones.map(z => `<td>${cell(z)}</td>`).join("")}<td>${count}/4</td><td><span class="cf-forecast-cell ${levelClass(dayOverall)}">${escapeHTML(dayOverall)}</span></td></tr>`;
+      }).join("");
+      root.innerHTML = `
+        <div class="cf-forecast-zone-cards">${zoneCards}</div>
+        <div class="cf-forecast-summary">
+          <div class="cf-forecast-summary-item"><div><div class="cf-forecast-summary-label">Scheduled zone entries · 10 days</div><div class="cf-forecast-summary-value">${scheduledEntries}</div></div></div>
+          <div class="cf-forecast-summary-item"><div><div class="cf-forecast-summary-label">Highest scheduled crowd level</div><div class="cf-forecast-summary-value">${escapeHTML(overall)}</div></div></div>
+        </div>
+        <section class="cf-forecast-table-card">
+          <div class="cf-forecast-table-head"><h3>10-Day Timetable</h3><span>ADMIN SCHEDULE · ESTIMATES ONLY</span></div>
+          <div class="cf-forecast-table-scroll"><table class="cf-forecast-table"><thead><tr><th>Date</th><th>Day</th><th>Z01</th><th>Z02</th><th>Z03</th><th>Z04</th><th>Scheduled</th><th>Crowd level</th></tr></thead><tbody>${rows}</tbody></table></div>
+        </section>`;
+    } catch (err) { root.innerHTML = `<div class="cf-forecast-empty">${escapeHTML(err.message)}</div>`; }
   }
   document.addEventListener("DOMContentLoaded", () => {
     if ($("cfAdminLoginForm")) {
