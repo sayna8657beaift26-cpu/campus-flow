@@ -952,7 +952,13 @@
         Z03: "Sportitorium", Z04: "Academic Blocks"
     };
 
-    function countRange(level, specialPeak) {
+    function countRange(zone, level, specialPeak) {
+        if (zone === "Z02" || zone === "Z03") {
+            if (level === "High") return "70–80";
+            if (level === "Medium") return "50–55";
+            if (level === "Very Low") return "30–35";
+            return "Not available";
+        }
         if (level === "High") return specialPeak ? "300–400" : "200–250";
         if (level === "Medium") return "130–150";
         if (level === "Low") return "80–100";
@@ -986,7 +992,7 @@
             countLabel.textContent = "Estimated students";
             const count = document.createElement("div");
             count.className = "cf-home-count";
-            count.textContent = item.estimated_students || countRange(level, specialPeak);
+            count.textContent = item.estimated_students || countRange(item.zone, level, specialPeak);
 
             const shareRow = document.createElement("div");
             shareRow.className = "cf-home-share-row";
@@ -1035,6 +1041,56 @@
     loadHomeCrowd();
     setInterval(loadHomeCrowd, 60000);
 })();
+</script>
+
+<!-- ZONE-SPECIFIC CROWD REPORT OPTIONS -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("reportForm");
+    const zone = document.getElementById("zone");
+    const crowd = document.getElementById("crowd");
+    const message = document.getElementById("message");
+    if (!form || !zone || !crowd) return;
+
+    function updateCrowdOptions() {
+        const special = zone.value === "Z02" || zone.value === "Z03";
+        const options = special
+            ? [["", "Choose crowd level"], ["Very Low", "Very Low · 30–35 students"], ["Medium", "Medium · 50–55 students"], ["High", "High · 70–80 students"]]
+            : [["", "Choose crowd level"], ["Low", "Low · Easy to move"], ["Medium", "Medium · Some crowd"], ["High", "High · Very crowded"]];
+        crowd.replaceChildren(...options.map(([value, label]) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = label;
+            return option;
+        }));
+    }
+
+    zone.addEventListener("change", updateCrowdOptions);
+    updateCrowdOptions();
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const button = form.querySelector("button[type='submit']");
+        button.disabled = true;
+        if (message) message.textContent = "Submitting report…";
+        try {
+            const response = await fetch("/api/reports", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({zone: zone.value, crowd: crowd.value, note: document.getElementById("note")?.value || ""})
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || "Could not submit report");
+            if (message) message.textContent = "Report submitted successfully.";
+            form.reset();
+            updateCrowdOptions();
+        } catch (error) {
+            if (message) message.textContent = error.message;
+        } finally {
+            button.disabled = false;
+        }
+    });
+});
 </script>
 
 <!-- PAGE NAVIGATION JAVASCRIPT -->
