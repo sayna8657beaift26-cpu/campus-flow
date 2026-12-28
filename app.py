@@ -872,7 +872,7 @@ def forecast_ten_days():
         reports = get_all_reports()
         schedules = schedule_records()
         forecast = []
-        for offset in range(10):
+        for offset in range(11):
             target = today + timedelta(days=offset)
             day_items = []
             for zone in ZONES:
@@ -937,7 +937,9 @@ def forecast_ten_days():
         return jsonify({
             "generated_at": datetime.now(IST).isoformat(),
             "timezone": "Asia/Kolkata",
-            "method": "Transparent heuristic combining matching-weekday reports and admin-entered timetable, holidays and events; not a guaranteed or trained ML prediction.",
+            "window_start": today.isoformat(),
+            "window_end": (today + timedelta(days=10)).isoformat(),
+            "method": "Rolling window: today plus the next 10 calendar days. Forecast entries appear only where admin timetable, holiday or event data applies; not a guaranteed or trained ML prediction.",
             "forecast": forecast
         })
     except Exception:
