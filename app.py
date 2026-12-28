@@ -11,19 +11,6 @@ SCORE_MAP = {"Low": 1, "Medium": 2, "High": 3}
 LEVEL_MAP = {1: "Low", 2: "Medium", 3: "High"}
 
 
-def estimated_student_range(crowd, when):
-    """Rule-based student-count range; this is an estimate, not a live headcount."""
-    if crowd == "High":
-        if when.weekday() < 5 and 12 <= when.hour < 14:
-            return "300–400"
-        return "200–250"
-    if crowd == "Medium":
-        return "130–150"
-    if crowd == "Low":
-        return "80–100"
-    return None
-
-
 def get_supabase() -> Client:
     url = os.environ.get("SUPABASE_URL")
     key = os.environ.get("SUPABASE_SECRET_KEY")
@@ -119,7 +106,6 @@ def get_zone_status():
                     "reports_count": len(recent), "average_score": round(avg, 2),
                     "last_updated": newest["created_at"], "age_minutes": newest["age_minutes"],
                     "latest_report_crowd": newest["crowd"],
-                    "estimated_students": estimated_student_range(crowd, now.astimezone(IST)),
                     "freshness_window_minutes": freshness
                 })
             elif latest:
@@ -150,8 +136,6 @@ def schedule_estimate(zone, when):
     weekday, weekend = day < 5, day >= 5
     winter = month in [12, 1, 2]
     crowd, reason = "No schedule estimate", ""
-    if weekday and 12 <= hour < 14:
-        return "High", "Weekday lunch-time peak (all zones)"
     if zone == "Z01":
         if weekday and 12 <= hour < 14:
             crowd, reason = "High", "Weekday lunch-time peak"
@@ -183,7 +167,6 @@ def get_predictions():
             crowd, reason = schedule_estimate(zone, now)
             predictions.append({
                 "zone": zone, "predicted_crowd": crowd, "reason": reason,
-                "estimated_students": estimated_student_range(crowd, now),
                 "prediction_type": "Schedule-based estimate"
             })
             history = []
@@ -220,9 +203,8 @@ def get_predictions():
                 future.append({
                     "zone": zone, "minutes_ahead": minutes,
                     "target_time": target.strftime("%I:%M %p"),
-                    "predicted_crowd": predicted,
-                    "estimated_students": estimated_student_range(predicted, target),
-                    "source": source, "reason": reason_text, "confidence": confidence,
+                    "predicted_crowd": predicted, "source": source,
+                    "reason": reason_text, "confidence": confidence,
                     "historical_reports": len(scores), "historical_days": len(days)
                 })
         return jsonify({
@@ -271,6 +253,84 @@ def get_ai_predictions():
             "error": "Could not generate AI predictions",
             "details": str(exc)
         }), 500
+
+
+@app.route("/api/ai/current-predictions", methods=["GET"])
+def get_ai_current_predictions():
+    """Return an immediate estimate for the current moment (zero-minute horizon)."""
+    try:
+        now = datetime.now(IST)
+        reports = get_all_reports()
+        model, model_status = train_campus_model(reports)
+        model_predictions = {}
+        source = "Schedule and historical pattern fallback"
+
+        if model is not None:
+            instant_results = predict_future(model, minutes_ahead=0)
+            model_predictions = {
+                item.get("zone"): item for item in (instant_results or [])
+                if item.get("zone") in ZONES
+            }
+            source = "Random Forest current-time estimate"
+
+        # Keep the agreed weekday lunch peak rule consistent across all four zones.
+        special_peak = now.weekday() < 5 and 12 <= now.hour < 14
+        total_reports = sum(1 for row in reports if row.get("zone") in ZONES)
+        zone_counts = {
+            zone: sum(1 for row in reports if row.get("zone") == zone)
+            for zone in ZONES
+        }
+
+        results = []
+        for zone in ZONES:
+            item = model_predictions.get(zone, {})
+            level = item.get("predicted_crowd") or item.get("crowd")
+            if special_peak:
+                level = "High"
+            if level not in SCORE_MAP:
+                scheduled, _reason = schedule_estimate(zone, now)
+                level = scheduled if scheduled in SCORE_MAP else None
+
+            # If the ML model has no class for this zone/time, use that zone's
+            # stored crowd history as a transparent instant fallback.
+            if level not in SCORE_MAP:
+                historical_scores = [
+                    SCORE_MAP[row.get("crowd")]
+                    for row in reports
+                    if row.get("zone") == zone and row.get("crowd") in SCORE_MAP
+                ]
+                if historical_scores:
+                    average = sum(historical_scores) / len(historical_scores)
+                    level = "Low" if average < 1.5 else "Medium" if average < 2.5 else "High"
+
+            percentage = (zone_counts[zone] / total_reports * 100) if total_reports else 0.0
+            students = None
+            if level == "High":
+                students = "300–400" if special_peak else "200–250"
+            elif level == "Medium":
+                students = "130–150"
+            elif level == "Low":
+                students = "80–100"
+
+            results.append({
+                "zone": zone,
+                "predicted_crowd": level or "Unavailable",
+                "estimated_students": students or "Not available",
+                "zone_percentage": round(percentage, 1),
+                "prediction_source": source if model is not None else "Campus pattern fallback"
+            })
+
+        return jsonify({
+            "status": "available",
+            "time": now.strftime("%I:%M %p"),
+            "special_peak": special_peak,
+            "model_status": model_status,
+            "predictions": results,
+            "percentage_basis": "Each zone's share of all submitted crowd reports, consistent with the Insights zone distribution."
+        })
+    except Exception as exc:
+        app.logger.exception("Could not generate current campus predictions")
+        return jsonify({"error": "Could not generate current campus predictions", "details": str(exc)}), 500
 
 
 
