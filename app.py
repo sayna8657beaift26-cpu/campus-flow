@@ -872,7 +872,7 @@ def forecast_ten_days():
         reports = get_all_reports()
         schedules = schedule_records()
         forecast = []
-        for offset in range(11):
+        for offset in (range(11) if schedules else range(0)):
             target = today + timedelta(days=offset)
             day_items = []
             for zone in ZONES:
@@ -892,7 +892,16 @@ def forecast_ten_days():
 
                 # Insights forecast is admin-schedule-only: do not invent baseline
                 # forecasts from historical reports when no admin entry applies.
+                # Keep the date in the rolling window, but leave this zone blank.
+                zone_name = {
+                    "Z01": "Square One", "Z02": "Alpha Zone",
+                    "Z03": "Sportitorium", "Z04": "Academic Blocks"
+                }[zone]
                 if not applicable:
+                    day_items.append({
+                        "zone": zone, "name": zone_name,
+                        "level": "", "status": "No timetable", "reason": ""
+                    })
                     continue
 
                 holiday = next((x for x in applicable if x.get("schedule_type") == "holiday"), None)
@@ -926,14 +935,12 @@ def forecast_ten_days():
                 else:
                     level, reason, status = "Medium", "Baseline estimate; limited matching history", "Estimated"
                 day_items.append({
-                    "zone": zone, "name": {
-                        "Z01": "Square One", "Z02": "Alpha Zone",
-                        "Z03": "Sportitorium", "Z04": "Academic Blocks"
-                    }[zone],
+                    "zone": zone, "name": zone_name,
                     "level": level, "status": status, "reason": reason
                 })
-            if day_items:
-                forecast.append({"date": target.isoformat(), "day": target.strftime("%A"), "zones": day_items})
+            # Include every date in the rolling window once at least one admin
+            # schedule exists. Unscheduled zones/dates remain visibly blank.
+            forecast.append({"date": target.isoformat(), "day": target.strftime("%A"), "zones": day_items})
         return jsonify({
             "generated_at": datetime.now(IST).isoformat(),
             "timezone": "Asia/Kolkata",
