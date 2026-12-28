@@ -427,3 +427,36 @@ footer, .footer-brand { color:var(--cf-muted) !important; }
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+/* CHITKARA CAMPUSFLOW BRANDING */
+
+.chitkara-hero-logo {
+    display: block;
+    width: 250px;
+    max-width: 80%;
+    height: auto;
+    object-fit: contain;
+    position: relative;
+    z-index: 5;
+}
+
+.hero-core:has(.chitkara-hero-logo) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 300px;
+    height: 180px;
+    border-radius: 0;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+@media(max-width:760px) {
+    .hero-core:has(.chitkara-hero-logo) {
+        width: 260px;
+        height: 160px;
+    }
+
+    .chitkara-hero-logo {
+        width: 220px;
+    }
+}
