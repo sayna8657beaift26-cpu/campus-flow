@@ -385,44 +385,16 @@
 
     </section>
 
-    <!-- 7 DAY FORECAST -->
-
-    <section class="panel-section cf-intel">
-
-        <div class="section-heading">
-            <div>
-                <div class="eyebrow">LOOK AHEAD</div>
-                <h2>Next 7 days forecast</h2>
-                <p>Historical weekday/time matching with schedule fallback.</p>
-            </div>
-
-            <span class="cf-data-badge">ESTIMATES · NOT LIVE COUNTS</span>
-        </div>
-
-        <p class="cf-explainer">
-            <strong>How it works:</strong>
-            Historical estimates are used when enough matching reports exist
-            across previous dates. Otherwise, the app uses its schedule-based
-            estimate or shows insufficient data. This is a transparent
-            heuristic, not a trained ML model.
-        </p>
-
-        <div id="cfSevenDay" class="cf-seven-day">
-            Loading 7-day forecast…
-        </div>
-
-    </section>
-
     <section class="panel-section" id="cf-ten-day-section">
         <div class="section-heading">
             <div>
                 <div class="eyebrow">CAMPUS OUTLOOK</div>
                 <h2>Next 10 Days Forecast</h2>
-                <p>Four-zone estimates using reports and admin-entered campus schedules.</p>
+                <p>Only forecasts based on schedules entered by the campus admin appear here.</p>
             </div>
             <span class="cf-data-badge">ESTIMATES · NOT LIVE COUNTS</span>
         </div>
-        <div id="cfTenDayForecast" class="cf-seven-day">Loading 10-day forecast…</div>
+        <div id="cfTenDayForecast" class="cf-seven-day"></div>
     </section>
 
 </div>
