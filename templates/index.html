@@ -394,7 +394,7 @@
             </div>
             <span class="cf-data-badge">ESTIMATES · NOT LIVE COUNTS</span>
         </div>
-        <div id="cfTenDayForecast" class="cf-seven-day"></div>
+        <div id="cfTenDayForecast" class="cf-forecast-dashboard" aria-live="polite"></div>
     </section>
 
 </div>
@@ -733,13 +733,42 @@
 .cf-admin-row:last-child { border-bottom:0; }
 .cf-admin-row small { display:block; color:#64748b; margin-top:4px; }
 .cf-delete-btn { border:1px solid #ef4444; color:#b91c1c; background:#fff; padding:8px 12px; border-radius:9px; cursor:pointer; }
-.cf-forecast-day { border:1px solid rgba(100,116,139,.2); border-radius:14px; padding:15px; margin:12px 0; background:var(--card,#fff); }
-.cf-forecast-day h3 { margin:0 0 12px; }
-.cf-forecast-zones { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:9px; }
-.cf-forecast-zone { padding:11px; border-radius:10px; background:rgba(100,116,139,.08); }
-.cf-forecast-zone strong,.cf-forecast-zone span { display:block; }
-.cf-forecast-zone span { margin-top:5px; font-weight:700; }
-.cf-level-high { color:#dc2626; } .cf-level-medium { color:#b45309; } .cf-level-low { color:#15803d; }
+/* Admin timetable forecast dashboard — visual-only presentation layer */
+.cf-forecast-dashboard { display:grid; gap:16px; margin-top:16px; }
+.cf-forecast-zone-cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.cf-forecast-zone-card { --zone-accent:#8b5cf6; min-width:0; position:relative; overflow:hidden; padding:17px 16px; border-radius:18px; border:1px solid color-mix(in srgb,var(--zone-accent) 48%,transparent); background:linear-gradient(145deg,color-mix(in srgb,var(--zone-accent) 22%,#10172d),#0b1225 72%); box-shadow:0 10px 26px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.08); }
+.cf-forecast-zone-card:after { content:""; position:absolute; width:130px; height:90px; right:-38px; bottom:-48px; border-radius:50%; background:var(--zone-accent); opacity:.18; filter:blur(18px); pointer-events:none; }
+.cf-forecast-zone-card:nth-child(1){--zone-accent:#ec4899}.cf-forecast-zone-card:nth-child(2){--zone-accent:#38bdf8}.cf-forecast-zone-card:nth-child(3){--zone-accent:#a78bfa}.cf-forecast-zone-card:nth-child(4){--zone-accent:#f59e0b}
+.cf-forecast-zone-card .zone-code { color:var(--zone-accent); font-size:.72rem; font-weight:900; letter-spacing:.13em; }
+.cf-forecast-zone-card h3 { margin:7px 0 13px; font-size:1.05rem; }
+.cf-forecast-zone-card .zone-status { color:#cbd5e1; font-size:.83rem; min-height:2.4em; }
+.cf-forecast-level { display:inline-flex; align-items:center; gap:7px; margin-top:13px; padding:7px 12px; border:1px solid rgba(255,255,255,.16); border-radius:30px; background:rgba(3,8,22,.58); color:#f8fafc; font-size:.82rem; font-weight:800; }
+.cf-forecast-level:before { content:""; width:8px; height:8px; border-radius:50%; background:#94a3b8; }
+.cf-forecast-level.high:before { background:#fb7185; box-shadow:0 0 10px #fb7185; }.cf-forecast-level.medium:before { background:#fbbf24; box-shadow:0 0 10px #fbbf24; }.cf-forecast-level.low:before { background:#4ade80; box-shadow:0 0 10px #4ade80; }
+.cf-forecast-summary { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:14px; padding:17px 20px; border:1px solid rgba(139,92,246,.65); border-radius:18px; background:linear-gradient(105deg,rgba(91,33,182,.24),rgba(15,23,42,.96)); box-shadow:0 8px 25px rgba(0,0,0,.16); }
+.cf-forecast-summary-item { display:flex; align-items:center; justify-content:center; gap:13px; min-width:0; }
+.cf-forecast-summary-item + .cf-forecast-summary-item { border-left:1px solid rgba(196,181,253,.35); }
+.cf-forecast-summary-label { color:#c4b5fd; font-size:.72rem; font-weight:900; letter-spacing:.1em; text-transform:uppercase; }
+.cf-forecast-summary-value { color:#fff; font-size:1.55rem; font-weight:900; line-height:1.2; }
+.cf-forecast-table-card { padding:16px; border:1px solid rgba(139,92,246,.48); border-radius:20px; background:linear-gradient(145deg,rgba(35,19,75,.42),rgba(8,18,39,.96)); box-shadow:0 12px 30px rgba(0,0,0,.18); }
+.cf-forecast-table-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:13px; }
+.cf-forecast-table-head h3 { margin:0; font-size:1.1rem; }
+.cf-forecast-table-head span { color:#c4b5fd; font-size:.72rem; font-weight:800; letter-spacing:.08em; }
+.cf-forecast-table-scroll { overflow-x:auto; border-radius:13px; }
+.cf-forecast-table { width:100%; min-width:720px; border-collapse:separate; border-spacing:0 5px; color:#e2e8f0; font-size:.86rem; }
+.cf-forecast-table th { padding:10px 9px; color:#c4b5fd; font-size:.75rem; font-weight:900; text-align:center; white-space:nowrap; }
+.cf-forecast-table th:first-child,.cf-forecast-table td:first-child { text-align:left; }
+.cf-forecast-table td { padding:11px 9px; text-align:center; background:rgba(30,41,72,.78); border-top:1px solid rgba(148,163,184,.10); border-bottom:1px solid rgba(148,163,184,.10); }
+.cf-forecast-table td:first-child { border-left:1px solid rgba(148,163,184,.10); border-radius:11px 0 0 11px; font-weight:800; white-space:nowrap; }
+.cf-forecast-table td:last-child { border-right:1px solid rgba(148,163,184,.10); border-radius:0 11px 11px 0; }
+.cf-forecast-table tr:first-child td { background:linear-gradient(90deg,rgba(124,58,237,.32),rgba(30,41,72,.9)); border-top-color:rgba(167,139,250,.65); border-bottom-color:rgba(167,139,250,.65); }
+.cf-forecast-cell { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:74px; padding:5px 8px; border-radius:8px; background:rgba(255,255,255,.055); font-weight:800; }
+.cf-forecast-cell.high { color:#fda4af; }.cf-forecast-cell.medium { color:#fcd34d; }.cf-forecast-cell.low { color:#86efac; }.cf-forecast-cell.none { color:#94a3b8; font-weight:600; }
+.cf-forecast-cell small { font-size:.68rem; opacity:.85; }
+.cf-forecast-empty { padding:22px; border:1px dashed rgba(148,163,184,.35); border-radius:14px; color:#cbd5e1; text-align:center; background:rgba(15,23,42,.55); }
+.cf-level-high { color:#fda4af; } .cf-level-medium { color:#fcd34d; } .cf-level-low { color:#86efac; }
+@media(max-width:760px){.cf-forecast-zone-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-forecast-summary{grid-template-columns:1fr}.cf-forecast-summary-item + .cf-forecast-summary-item{border-left:0;border-top:1px solid rgba(196,181,253,.35);padding-top:13px}.cf-forecast-table-card{padding:12px}}
+@media(max-width:420px){.cf-forecast-zone-cards{grid-template-columns:1fr}.cf-forecast-zone-card{padding:14px}}
 @media(max-width:600px){ .cf-admin-two { grid-template-columns:1fr; } .cf-admin-card { padding:16px; } }
 </style>
 
