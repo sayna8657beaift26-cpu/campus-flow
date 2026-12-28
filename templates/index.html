@@ -26,7 +26,6 @@
         <button class="nav-link" type="button" data-page-link="report">Report</button>
         <button class="nav-link" type="button" data-page-link="insights">Insights</button>
         <button class="nav-link" type="button" data-page-link="profile">Profile</button>
-        <button class="nav-link" type="button" data-page-link="admin">Admin</button>
     </nav>
 
     <span class="topbar-status"><i></i> Student-powered updates</span>
@@ -79,6 +78,26 @@
             <div class="float-tag tag-two">↗ &nbsp; Smarter campus</div>
         </div>
 
+    </section>
+
+    <!-- INSTANT CAMPUS CROWD PREDICTIONS: HOME PAGE -->
+    <section class="section-block cf-home-live" id="home-live-crowd">
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">CAMPUSFLOW INTELLIGENCE</div>
+                <h2>Campus Crowd Right Now</h2>
+                <p>Instant zone-wise crowd estimates, without opening the map.</p>
+            </div>
+            <span class="cf-home-live-pill"><i></i> LIVE ESTIMATE</span>
+        </div>
+        <div id="homeCrowdGrid" class="cf-home-crowd-grid" aria-live="polite">
+            <p class="cf-home-loading">Calculating current crowd for all four zones…</p>
+        </div>
+        <div class="cf-home-live-foot">
+            <span id="homeCrowdUpdated">Preparing predictions…</span>
+            <button type="button" id="homeCrowdRefresh">Refresh now</button>
+        </div>
+        <p class="cf-home-disclaimer">Student-count figures are estimates, not live people counting. Zone percentage is each zone’s share of submitted reports, matching the historical Insights data.</p>
     </section>
 
 
@@ -152,7 +171,7 @@
     </section>
 
 
-    <section class="section-block reports-section">
+    <section class="section-block reports-section cf-home-old-reports" aria-hidden="true">
 
         <div class="section-heading">
             <div>
@@ -494,115 +513,8 @@
 
     </section>
 
-        <section class="panel-section" id="cf-ten-day-section">
-            <div class="section-heading">
-                <div>
-                    <div class="eyebrow">CAMPUS OUTLOOK</div>
-                    <h2>Next 10 Days Forecast</h2>
-                    <p>Four-zone estimates using reports and admin-entered campus schedules.</p>
-                </div>
-                <span class="cf-data-badge">ESTIMATES · NOT LIVE COUNTS</span>
-            </div>
-            <div id="cfTenDayForecast" class="cf-seven-day">Loading 10-day forecast…</div>
-        </section>
-
-
 </div>
 
-
-
-<!-- ADMIN PAGE: only authenticated founders can edit schedule -->
-<div class="page-view" id="page-admin" data-page="admin">
-    <section class="panel-section cf-admin-wrap">
-        <div class="section-heading">
-            <div>
-                <div class="eyebrow">FOUNDERS ONLY</div>
-                <h2>Campus Schedule Manager</h2>
-                <p>Manage weekly activity, holidays and campus events. Students can only view forecasts.</p>
-            </div>
-            <span class="cf-data-badge">RESTRICTED ACCESS</span>
-        </div>
-
-        <div id="cfAdminLogin" class="cf-admin-card">
-            <h3>Admin sign in</h3>
-            <form id="cfAdminLoginForm" class="cf-admin-form">
-                <label>Shared username<input id="cfAdminUsername" autocomplete="username" required></label>
-                <label>Shared password<input id="cfAdminPassword" type="password" autocomplete="current-password" required></label>
-                <button type="submit" class="primary-btn">Sign in</button>
-                <p id="cfAdminLoginMessage" role="status"></p>
-            </form>
-        </div>
-
-        <div id="cfAdminPanel" hidden>
-            <div class="cf-admin-toolbar">
-                <h3>Schedule controls</h3>
-                <button type="button" id="cfAdminLogout" class="secondary-btn">Log out</button>
-            </div>
-            <div class="cf-admin-grid">
-                <form id="cfTimetableForm" class="cf-admin-card cf-admin-form">
-                    <h3>Weekly timetable</h3>
-                    <label>Activity / class name<input name="title" maxlength="120" required></label>
-                    <label>Day<select name="day_of_week" required>
-                        <option value="0">Monday</option><option value="1">Tuesday</option>
-                        <option value="2">Wednesday</option><option value="3">Thursday</option>
-                        <option value="4">Friday</option><option value="5">Saturday</option><option value="6">Sunday</option>
-                    </select></label>
-                    <label>Zone<select name="zone" required>
-                        <option value="Z01">Z01 · Square One</option><option value="Z02">Z02 · Alpha Zone</option>
-                        <option value="Z03">Z03 · Sportitorium</option><option value="Z04">Z04 · Academic Blocks</option>
-                    </select></label>
-                    <div class="cf-admin-two">
-                        <label>Start time<input name="start_time" type="time" required></label>
-                        <label>End time<input name="end_time" type="time" required></label>
-                    </div>
-                    <label>Notes (optional)<input name="description" maxlength="500"></label>
-                    <button type="submit" class="primary-btn">Save timetable</button>
-                </form>
-
-                <form id="cfHolidayForm" class="cf-admin-card cf-admin-form">
-                    <h3>Holiday / closure</h3>
-                    <label>Holiday name<input name="title" maxlength="120" required></label>
-                    <div class="cf-admin-two">
-                        <label>Start date<input name="start_date" type="date" required></label>
-                        <label>End date<input name="end_date" type="date"></label>
-                    </div>
-                    <label>Applies to zone (optional)<select name="zone">
-                        <option value="">All zones</option><option value="Z01">Z01 · Square One</option>
-                        <option value="Z02">Z02 · Alpha Zone</option><option value="Z03">Z03 · Sportitorium</option>
-                        <option value="Z04">Z04 · Academic Blocks</option>
-                    </select></label>
-                    <label class="cf-admin-check"><input name="is_full_closure" type="checkbox"> Full closure for selected zone / all zones</label>
-                    <label>Notes (optional)<input name="description" maxlength="500"></label>
-                    <button type="submit" class="primary-btn">Save holiday</button>
-                </form>
-
-                <form id="cfEventForm" class="cf-admin-card cf-admin-form">
-                    <h3>Campus event</h3>
-                    <label>Event name<input name="title" maxlength="120" required></label>
-                    <label>Date<input name="start_date" type="date" required></label>
-                    <div class="cf-admin-two">
-                        <label>Start time<input name="start_time" type="time"></label>
-                        <label>End time<input name="end_time" type="time"></label>
-                    </div>
-                    <label>Zone<select name="zone" required>
-                        <option value="Z01">Z01 · Square One</option><option value="Z02">Z02 · Alpha Zone</option>
-                        <option value="Z03">Z03 · Sportitorium</option><option value="Z04">Z04 · Academic Blocks</option>
-                    </select></label>
-                    <label>Expected crowd<select name="expected_crowd" required>
-                        <option value="Low">Low</option><option value="Medium" selected>Medium</option><option value="High">High</option>
-                    </select></label>
-                    <label>Notes (optional)<input name="description" maxlength="500"></label>
-                    <button type="submit" class="primary-btn">Save event</button>
-                </form>
-            </div>
-            <p id="cfAdminMessage" role="status" class="cf-admin-message"></p>
-            <div class="cf-admin-card">
-                <h3>Saved campus schedule</h3>
-                <div id="cfAdminScheduleList">Loading schedule…</div>
-            </div>
-        </div>
-    </section>
-</div>
 
 <!-- REPORT PAGE -->
 
@@ -819,41 +731,37 @@
 <script src="{{ url_for('static', filename='analytics.js') }}"></script>
 
 <script src="{{ url_for('static', filename='ai-validation.js') }}"></script>
-<script src="{{ url_for('static', filename='schedule-admin.js') }}"></script>
 
-
-
-<style>
-.cf-admin-wrap { margin-top: 24px; }
-.cf-admin-card { background: var(--card, #fff); border: 1px solid rgba(100,116,139,.22); border-radius: 18px; padding: 22px; margin: 16px 0; }
-.cf-admin-card h3 { margin: 0 0 16px; }
-.cf-admin-form { display: grid; gap: 13px; }
-.cf-admin-form label { display: grid; gap: 6px; font-size: .9rem; font-weight: 600; }
-.cf-admin-form input, .cf-admin-form select { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #172033; font: inherit; }
-.cf-admin-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.cf-admin-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 16px; align-items: start; }
-.cf-admin-toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; }
-.cf-admin-toolbar h3 { margin: 0; }
-.cf-admin-check { display:flex !important; grid-template-columns: auto 1fr; align-items:center; }
-.cf-admin-check input { width:auto; }
-.cf-admin-message, #cfAdminLoginMessage { min-height: 1.4em; }
-.cf-admin-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid #e2e8f0; }
-.cf-admin-row:last-child { border-bottom:0; }
-.cf-admin-row small { display:block; color:#64748b; margin-top:4px; }
-.cf-delete-btn { border:1px solid #ef4444; color:#b91c1c; background:#fff; padding:8px 12px; border-radius:9px; cursor:pointer; }
-.cf-forecast-day { border:1px solid rgba(100,116,139,.2); border-radius:14px; padding:15px; margin:12px 0; background:var(--card,#fff); }
-.cf-forecast-day h3 { margin:0 0 12px; }
-.cf-forecast-zones { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:9px; }
-.cf-forecast-zone { padding:11px; border-radius:10px; background:rgba(100,116,139,.08); }
-.cf-forecast-zone strong,.cf-forecast-zone span { display:block; }
-.cf-forecast-zone span { margin-top:5px; font-weight:700; }
-.cf-level-high { color:#dc2626; } .cf-level-medium { color:#b45309; } .cf-level-low { color:#15803d; }
-@media(max-width:600px){ .cf-admin-two { grid-template-columns:1fr; } .cf-admin-card { padding:16px; } }
-</style>
 
 <!-- PAGE NAVIGATION AND AI STYLING -->
 
 <style>
+
+.cf-home-live { margin-top: 28px; }
+.cf-home-live-pill { display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border:1px solid rgba(60,210,170,.25); border-radius:30px; color:#61dfbd; background:rgba(40,190,150,.08); font-size:10px; font-weight:800; letter-spacing:.1em; white-space:nowrap; }
+.cf-home-live-pill i { width:7px; height:7px; border-radius:50%; background:#35d6a5; box-shadow:0 0 10px #35d6a5; }
+.cf-home-crowd-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.cf-home-crowd-card { min-width:0; padding:18px; border:1px solid rgba(120,160,220,.18); border-radius:16px; background:linear-gradient(145deg,rgba(24,48,75,.88),rgba(12,27,45,.94)); box-shadow:0 10px 28px rgba(0,0,0,.12); }
+.cf-home-card-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.cf-home-zone-id { color:var(--muted,#91a3bd); font-size:10px; font-weight:800; letter-spacing:.12em; }
+.cf-home-level { padding:6px 10px; border-radius:20px; font-size:10px; font-weight:900; letter-spacing:.06em; }
+.cf-home-level.high { color:#ff9292; background:rgba(255,80,80,.14); }
+.cf-home-level.medium { color:#ffd078; background:rgba(255,180,50,.14); }
+.cf-home-level.low { color:#53dfb0; background:rgba(40,200,150,.14); }
+.cf-home-zone-name { margin:14px 0 4px; color:var(--text,#f4f7ff); font-size:17px; font-weight:800; }
+.cf-home-count-label { margin-top:16px; color:var(--muted,#91a3bd); font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+.cf-home-count { margin-top:5px; color:var(--text,#f4f7ff); font-size:22px; font-weight:850; }
+.cf-home-share-row { display:flex; justify-content:space-between; gap:8px; margin-top:16px; color:var(--muted,#91a3bd); font-size:11px; }
+.cf-home-share-track { height:6px; margin-top:8px; overflow:hidden; border-radius:20px; background:rgba(140,160,190,.16); }
+.cf-home-share-fill { height:100%; border-radius:inherit; background:linear-gradient(90deg,#278cff,#39d5c0); }
+.cf-home-live-foot { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:16px; color:var(--muted,#91a3bd); font-size:11px; }
+#homeCrowdRefresh { border:0; border-radius:9px; padding:9px 14px; color:#fff; background:#247cf0; font:inherit; font-size:11px; font-weight:750; cursor:pointer; }
+#homeCrowdRefresh:disabled { opacity:.6; cursor:wait; }
+.cf-home-disclaimer { margin-top:12px; color:var(--muted,#91a3bd); font-size:10px; line-height:1.6; }
+.cf-home-loading { grid-column:1/-1; color:var(--muted,#91a3bd); }
+.cf-home-old-reports { display:none !important; }
+@media(max-width:900px) { .cf-home-crowd-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:520px) { .cf-home-crowd-grid { grid-template-columns:1fr; } .cf-home-crowd-card { padding:16px; } }
 
 .page-view {
     display: none !important;
@@ -1031,6 +939,104 @@
 </style>
 
 
+<!-- HOME PAGE INSTANT CROWD DASHBOARD -->
+<script>
+(function () {
+    const grid = document.getElementById("homeCrowdGrid");
+    const updated = document.getElementById("homeCrowdUpdated");
+    const refresh = document.getElementById("homeCrowdRefresh");
+    if (!grid || !refresh) return;
+
+    const names = {
+        Z01: "Square One", Z02: "Alpha Zone",
+        Z03: "Sportitorium", Z04: "Academic Blocks"
+    };
+
+    function countRange(level, specialPeak) {
+        if (level === "High") return specialPeak ? "300–400" : "200–250";
+        if (level === "Medium") return "130–150";
+        if (level === "Low") return "80–100";
+        return "Not available";
+    }
+
+    function render(data) {
+        grid.innerHTML = "";
+        (data.predictions || []).forEach(item => {
+            const level = item.predicted_crowd || "Unavailable";
+            const specialPeak = Boolean(data.special_peak);
+            const card = document.createElement("article");
+            card.className = "cf-home-crowd-card";
+
+            const top = document.createElement("div");
+            top.className = "cf-home-card-top";
+            const id = document.createElement("span");
+            id.className = "cf-home-zone-id";
+            id.textContent = item.zone;
+            const badge = document.createElement("span");
+            badge.className = "cf-home-level " + level.toLowerCase();
+            badge.textContent = level.toUpperCase();
+            top.append(id, badge);
+
+            const title = document.createElement("h3");
+            title.className = "cf-home-zone-name";
+            title.textContent = names[item.zone] || item.zone;
+
+            const countLabel = document.createElement("div");
+            countLabel.className = "cf-home-count-label";
+            countLabel.textContent = "Estimated students";
+            const count = document.createElement("div");
+            count.className = "cf-home-count";
+            count.textContent = item.estimated_students || countRange(level, specialPeak);
+
+            const shareRow = document.createElement("div");
+            shareRow.className = "cf-home-share-row";
+            const shareLabel = document.createElement("span");
+            shareLabel.textContent = "Insights report share";
+            const shareValue = document.createElement("strong");
+            const pct = Number(item.zone_percentage);
+            shareValue.textContent = Number.isFinite(pct) ? pct.toFixed(1) + "%" : "0.0%";
+            shareRow.append(shareLabel, shareValue);
+
+            const track = document.createElement("div");
+            track.className = "cf-home-share-track";
+            const fill = document.createElement("div");
+            fill.className = "cf-home-share-fill";
+            fill.style.width = Math.max(0, Math.min(100, Number.isFinite(pct) ? pct : 0)) + "%";
+            track.appendChild(fill);
+
+            card.append(top, title, countLabel, count, shareRow, track);
+            grid.appendChild(card);
+        });
+        if (!data.predictions || !data.predictions.length) {
+            grid.innerHTML = '<p class="cf-home-loading">Crowd estimates are currently unavailable. Please try again shortly.</p>';
+        }
+        if (updated) updated.textContent = "Updated " + new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) + " · Instant estimate";
+    }
+
+    async function loadHomeCrowd() {
+        refresh.disabled = true;
+        refresh.textContent = "Updating…";
+        try {
+            const response = await fetch("/api/ai/current-predictions", {cache:"no-store"});
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.details || data.error || "Prediction request failed");
+            render(data);
+        } catch (error) {
+            console.error("Home crowd prediction:", error);
+            grid.innerHTML = '<p class="cf-home-loading">Unable to load current crowd estimates. Refresh to try again.</p>';
+            if (updated) updated.textContent = "Prediction service unavailable";
+        } finally {
+            refresh.disabled = false;
+            refresh.textContent = "Refresh now";
+        }
+    }
+
+    refresh.addEventListener("click", loadHomeCrowd);
+    loadHomeCrowd();
+    setInterval(loadHomeCrowd, 60000);
+})();
+</script>
+
 <!-- PAGE NAVIGATION JAVASCRIPT -->
 
 <script>
@@ -1042,8 +1048,7 @@ document.addEventListener("DOMContentLoaded", function () {
         "explore",
         "report",
         "insights",
-        "profile",
-        "admin"
+        "profile"
     ];
 
     function openPage(page) {
