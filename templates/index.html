@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CampusFlow | Campus Intelligence</title>
+    <title>Chitkara CampusFlow | Campus Intelligence</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='static.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='analytics.css') }}">
@@ -16,7 +16,7 @@
 <header class="topbar app-topbar">
     <a class="brand" href="#home" data-page-link="home">
         <span class="brand-mark">C</span>
-        <span>Campus<span class="brand-accent">Flow</span>
+        <span>Chitkara <span class="brand-accent">CampusFlow</span>
             <small>CAMPUS INTELLIGENCE</small>
         </span>
     </a>
@@ -71,9 +71,13 @@
             <div class="orbit orbit-a"></div>
             <div class="orbit orbit-b"></div>
 
-            <div class="hero-core">
-                <span>CF</span>
-                <small>CAMPUS<br>FLOW</small>
+            <div class="hero-core chitkara-brand-core">
+                <img
+                    src="https://www.chitkara.edu.in/chitkara-university-logo.png"
+                    alt="Chitkara University official logo"
+                    class="chitkara-hero-logo"
+                    loading="eager"
+                >
             </div>
 
             <div class="float-tag tag-one">⌖ &nbsp; 4 campus zones</div>
@@ -588,7 +592,7 @@
 
         <div class="eyebrow">YOUR CAMPUS COMPANION</div>
 
-        <h2>CampusFlow</h2>
+        <h2>Chitkara CampusFlow</h2>
 
         <p>
             Campus crowd intelligence, powered by voluntary student
@@ -648,14 +652,14 @@
     <a class="brand footer-brand" href="#">
         <span class="brand-mark">C</span>
         <span>
-            Campus<span class="brand-accent">Flow</span>
+            Chitkara <span class="brand-accent">CampusFlow</span>
             <small>CAMPUS INTELLIGENCE</small>
         </span>
     </a>
 
     <p>Built for a smarter, more connected campus.</p>
 
-    <span>© 2026 CampusFlow · Student project prototype</span>
+    <span>© 2026 Chitkara CampusFlow · Student project prototype</span>
 
 </footer>
 
@@ -1524,6 +1528,33 @@ document.addEventListener("DOMContentLoaded", function () {
 
 </script>
 
+
+
+<style>
+/* Chitkara CampusFlow branding — visual-only overrides */
+.brand { gap: 8px; }
+.chitkara-brand-core {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: min(300px, 100%) !important;
+    height: 180px !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+.chitkara-hero-logo {
+    display: block !important;
+    width: min(250px, 85%) !important;
+    max-width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+}
+@media (max-width: 760px) {
+    .chitkara-brand-core { width: 260px !important; height: 160px !important; margin-inline: auto; }
+    .chitkara-hero-logo { width: 220px !important; }
+}
+</style>
 
 </body>
 </html>
