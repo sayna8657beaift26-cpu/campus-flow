@@ -890,6 +890,11 @@ def forecast_ten_days():
                         if start and start <= target.isoformat() <= end:
                             applicable.append(item)
 
+                # Insights forecast is admin-schedule-only: do not invent baseline
+                # forecasts from historical reports when no admin entry applies.
+                if not applicable:
+                    continue
+
                 holiday = next((x for x in applicable if x.get("schedule_type") == "holiday"), None)
                 event = next((x for x in applicable if x.get("schedule_type") == "event"), None)
                 weekday_reports = []
@@ -927,7 +932,8 @@ def forecast_ten_days():
                     }[zone],
                     "level": level, "status": status, "reason": reason
                 })
-            forecast.append({"date": target.isoformat(), "day": target.strftime("%A"), "zones": day_items})
+            if day_items:
+                forecast.append({"date": target.isoformat(), "day": target.strftime("%A"), "zones": day_items})
         return jsonify({
             "generated_at": datetime.now(IST).isoformat(),
             "timezone": "Asia/Kolkata",
