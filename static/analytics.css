@@ -1,398 +1,304 @@
-/* =========================================
-   CAMPUSFLOW - ANALYTICS STYLES
-   Responsive charts + clean titles + legends
-========================================= */
+/* CampusFlow Insights page restoration only.
+   All selectors are scoped to #page-insights so other pages remain unchanged. */
 
-/* ANALYTICS FILTER AND EXPORT BAR */
-
-.cf-analytics-tools {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: 14px;
-    flex-wrap: wrap;
-    margin: 14px 0 18px;
-    padding: 13px;
-    border: 1px solid rgba(130,170,210,.18);
-    border-radius: 14px;
-    background: rgba(17,39,63,.72);
+#page-insights {
+  width: 100%;
+  min-width: 0;
+  color: #14284b;
 }
 
-.cf-filter-label {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    color: #91a7bf;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .12em;
+#page-insights .panel-section {
+  width: 100%;
+  min-width: 0;
+  margin: 24px 0 30px;
+  padding: clamp(20px, 2.8vw, 34px);
+  border: 1px solid #dce5f1;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(25, 65, 130, .07);
 }
 
-.cf-filter-label select {
-    min-width: 160px;
-    padding: 9px 11px;
-    border: 1px solid rgba(130,170,210,.28);
-    border-radius: 9px;
-    background: #10243b;
-    color: #eaf3ff;
-    font: inherit;
-    letter-spacing: normal;
+#page-insights .section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 22px;
 }
 
-.cf-export-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
+#page-insights .section-heading .eyebrow,
+#page-insights .cf-data-badge {
+  color: #2463c5 !important;
+  font-size: .78rem;
+  font-weight: 750;
+  letter-spacing: .09em;
 }
 
-.cf-export-actions button {
-    padding: 9px 12px;
-    border: 1px solid rgba(77,216,198,.35);
-    border-radius: 9px;
-    background: rgba(77,216,198,.1);
-    color: #b9fff2;
-    font-weight: 700;
-    cursor: pointer;
+#page-insights .section-heading h2 {
+  margin: 8px 0 7px;
+  color: #14284b !important;
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  line-height: 1.2;
 }
 
-.cf-export-actions button:hover {
-    background: rgba(77,216,198,.2);
+#page-insights .section-heading p {
+  margin: 0;
+  color: #64748b !important;
+  font-size: clamp(.98rem, 1.5vw, 1.1rem);
 }
 
-#cfFilterStatus {
-    flex-basis: 100%;
-    color: #91a7bf;
-    font-size: 11px;
+#page-insights .map-badge,
+#page-insights .cf-data-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid #d7e4f5;
+  border-radius: 999px;
+  background: #edf4ff;
+  white-space: nowrap;
 }
 
-
-/* =========================================
-   HISTORICAL ANALYTICS CHART CARDS
-========================================= */
-
-#historical-insights .cf-chart-card {
-    position: relative !important;
-    display: flex !important;
-    flex-direction: column !important;
-
-    width: 100%;
-    height: 300px !important;
-    min-height: 0 !important;
-    max-height: 300px !important;
-
-    padding: 16px !important;
-    margin-bottom: 18px !important;
-
-    box-sizing: border-box !important;
-    overflow: hidden !important;
-
-    border: 1px solid rgba(130,170,210,.18);
-    border-radius: 14px;
-    background: rgba(17,39,63,.55);
+/* Four report summary cards */
+#page-insights .analytics-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 22px 0 24px;
 }
 
-
-/* GRAPH TITLES - LEFT SIDE, SEPARATE ROW */
-
-#historical-insights .cf-chart-card > h3,
-#historical-insights .cf-chart-title h3 {
-    display: block !important;
-
-    position: relative !important;
-    inset: auto !important;
-
-    flex: 0 0 auto !important;
-    width: 100% !important;
-
-    margin: 0 0 12px 0 !important;
-    padding: 0 !important;
-
-    text-align: left !important;
-    align-self: flex-start !important;
-
-    color: #eaf3ff !important;
-    font-size: 15px !important;
-    font-weight: 700 !important;
-    line-height: 1.4 !important;
-
-    z-index: 2 !important;
+#page-insights .analytics-card {
+  min-width: 0;
+  padding: 18px 19px;
+  border: 1px solid #d9e3ef !important;
+  border-top: 3px solid #3999d4 !important;
+  border-radius: 14px;
+  background: #f7faff !important;
+  box-shadow: 0 5px 16px rgba(25, 65, 130, .045);
 }
 
+#page-insights .analytics-card.high { border-top-color: #e64d45 !important; }
+#page-insights .analytics-card.medium { border-top-color: #e8ad3e !important; }
+#page-insights .analytics-card.low { border-top-color: #2dbb78 !important; }
 
-/* CANVAS - BELOW THE TITLE */
-
-#historical-insights .cf-chart-card > canvas {
-    display: block !important;
-
-    position: relative !important;
-    inset: auto !important;
-
-    flex: 1 1 auto !important;
-
-    width: 100% !important;
-    height: 0 !important;
-    min-height: 0 !important;
-    max-height: none !important;
-
-    box-sizing: border-box !important;
+#page-insights .analytics-card span {
+  display: block;
+  color: #52627a !important;
+  font-size: .92rem;
 }
 
-
-/* TWO CHARTS IN ONE ROW */
-
-#historical-insights .cf-chart-grid {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 16px !important;
-    width: 100%;
+#page-insights .analytics-card p {
+  margin: 12px 0 8px;
+  color: #14284b !important;
+  font-size: clamp(1.55rem, 2.5vw, 2rem);
+  font-weight: 800;
+  line-height: 1.1;
 }
 
-
-/* FULL WIDTH ZONE-WISE GRAPH */
-
-#historical-insights .cf-chart-card.cf-wide {
-    width: 100% !important;
-    height: 320px !important;
-    max-height: 320px !important;
+#page-insights .analytics-card small {
+  color: #64748b !important;
+  font-size: .82rem;
 }
 
-
-/* HEATMAP CARD */
-
-#historical-insights .cf-chart-title {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 5px;
-    margin-bottom: 12px;
+/* Report charts */
+#page-insights .charts-grid,
+#page-insights .cf-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
 }
 
-#historical-insights .cf-chart-title span {
-    color: #91a7bf;
-    font-size: 11px;
+#page-insights .analytics-chart,
+#page-insights .cf-chart-card {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  height: 330px;
+  margin: 0 0 18px;
+  padding: 18px 20px;
+  overflow: hidden;
+  border: 1px solid #dce5ef !important;
+  border-radius: 18px;
+  background: #fff !important;
+  box-shadow: 0 6px 18px rgba(25, 65, 130, .055);
 }
 
-.cf-heat-wrap {
-    width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
+#page-insights .analytics-chart h3,
+#page-insights .cf-chart-card h3 {
+  margin: 0 0 15px;
+  color: #172b4d !important;
+  font-size: 1.05rem;
+  font-weight: 750;
 }
 
-.cf-heat {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 3px;
-    font-size: 10px;
-    color: #b8c9dc;
+#page-insights .analytics-chart canvas,
+#page-insights .cf-chart-card canvas {
+  display: block;
+  width: 100% !important;
+  max-width: 100%;
+  height: calc(100% - 38px) !important;
+  max-height: none !important;
 }
 
-.cf-heat th {
-    padding: 5px 3px;
-    white-space: nowrap;
+#page-insights .cf-wide {
+  height: 390px;
 }
 
-.cf-heat-cell {
-    width: 100%;
-    min-width: 20px;
-    min-height: 25px;
-    padding: 3px;
-    border: 1px solid rgba(130,170,210,.1);
-    border-radius: 4px;
-    color: #eafcff;
-    font-size: 10px;
-    cursor: pointer;
+#page-insights .cf-chart-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
 }
 
-.cf-heat-cell:hover,
-.cf-heat-cell:focus {
-    outline: 2px solid #4dd8c6;
-    outline-offset: 1px;
+#page-insights .cf-chart-title h3 { margin: 0; }
+#page-insights .cf-chart-title span {
+  color: #64748b !important;
+  font-size: .82rem;
 }
 
-
-/* =========================================
-   STANDARD ANALYTICS CHARTS
-========================================= */
-
-.analytics-chart {
-    position: relative;
-    height: 260px;
-    min-width: 0;
-    overflow: hidden;
+/* Historical summary figures */
+#page-insights .cf-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 22px;
 }
 
-.analytics-chart canvas {
-    display: block;
-    width: 100% !important;
-    max-width: 100%;
+#page-insights .cf-kpis article {
+  min-width: 0;
+  padding: 14px 15px;
+  border: 1px solid #dce5ef;
+  border-radius: 13px;
+  background: #f7faff;
 }
 
-
-/* =========================================
-   HEATMAP DIALOG
-========================================= */
-
-.cf-heat-dialog {
-    width: min(520px, calc(100% - 28px));
-    max-height: 80vh;
-    padding: 22px;
-    border: 1px solid rgba(77,216,198,.4);
-    border-radius: 16px;
-    background: #10243b;
-    color: #eaf3ff;
+#page-insights .cf-kpis article span {
+  display: block;
+  color: #53647d !important;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .04em;
 }
 
-.cf-heat-dialog::backdrop {
-    background: rgba(2,9,20,.78);
+#page-insights .cf-kpis article strong {
+  display: block;
+  margin-top: 7px;
+  color: #14284b !important;
+  font-size: 1.45rem;
+  line-height: 1.2;
 }
 
-.cf-dialog-close {
-    float: right;
-    border: 0;
-    background: transparent;
-    color: #eaf3ff;
-    font-size: 26px;
-    cursor: pointer;
+#page-insights .cf-kpis article small {
+  display: block;
+  margin-top: 4px;
+  color: #64748b !important;
+  font-size: .78rem;
 }
 
-.cf-heat-report {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 0;
-    border-bottom: 1px solid rgba(130,170,210,.14);
-    font-size: 12px;
+/* Heatmap remains readable on narrow phones. */
+#page-insights .cf-heat-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 10px;
+  border: 1px solid #dce5ef;
+  border-radius: 12px;
+  background: #f8fbff !important;
+  -webkit-overflow-scrolling: touch;
 }
 
-.cf-heat-report span {
-    color: #91a7bf;
-    text-align: right;
+#page-insights #cfHeatmap { min-width: 520px; }
+#page-insights #cfHeatmap table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 3px;
+  color: #172b4d !important;
+  font-size: .8rem;
+}
+#page-insights #cfHeatmap th,
+#page-insights #cfHeatmap td {
+  padding: 8px 7px;
+  text-align: center;
+  color: #172b4d !important;
 }
 
-
-/* =========================================
-   TABLET
-========================================= */
+/* Forecast section, including its wide timetable */
+#page-insights .cf-forecast-dashboard { width: 100%; min-width: 0; }
+#page-insights .cf-forecast-zone-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+#page-insights .cf-forecast-zone-card {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid #d7e3f2 !important;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #fff, #f2f7ff) !important;
+  box-shadow: 0 6px 18px rgba(25, 65, 130, .06);
+}
+#page-insights .cf-forecast-zone-card h3,
+#page-insights .cf-forecast-table-head h3 { color: #14284b !important; }
+#page-insights .cf-forecast-zone-card .zone-status { color: #64748b !important; }
+#page-insights .cf-forecast-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+  padding: 18px;
+  border: 1px solid #cddcf0;
+  border-radius: 16px;
+  background: #edf4ff !important;
+}
+#page-insights .cf-forecast-summary-label { color: #2463c5 !important; }
+#page-insights .cf-forecast-summary-value { color: #14284b !important; }
+#page-insights .cf-forecast-table-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #dce5ef;
+  border-radius: 18px;
+  background: #fff !important;
+}
+#page-insights .cf-forecast-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+#page-insights .cf-forecast-table { min-width: 720px; }
 
 @media (max-width: 900px) {
-
-    #historical-insights .cf-chart-grid {
-        grid-template-columns: 1fr !important;
-    }
-
-    #historical-insights .cf-chart-card {
-        height: 280px !important;
-        max-height: 280px !important;
-    }
-
-    #historical-insights .cf-chart-card.cf-wide {
-        height: 300px !important;
-        max-height: 300px !important;
-    }
+  #page-insights .analytics-cards,
+  #page-insights .cf-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #page-insights .cf-forecast-zone-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-
-/* =========================================
-   MOBILE
-========================================= */
 
 @media (max-width: 600px) {
-
-    .cf-analytics-tools {
-        align-items: stretch;
-    }
-
-    .cf-filter-label select {
-        width: 100%;
-    }
-
-    .cf-export-actions {
-        width: 100%;
-    }
-
-    .cf-export-actions button {
-        flex: 1;
-    }
-
-    #historical-insights .cf-chart-grid {
-        grid-template-columns: 1fr !important;
-        gap: 12px !important;
-    }
-
-    #historical-insights .cf-chart-card {
-        width: 100% !important;
-        height: 265px !important;
-        min-height: 265px !important;
-        max-height: 265px !important;
-
-        padding: 13px !important;
-        margin-bottom: 12px !important;
-    }
-
-    #historical-insights .cf-chart-card.cf-wide {
-        height: 285px !important;
-        min-height: 285px !important;
-        max-height: 285px !important;
-    }
-
-    #historical-insights .cf-chart-card > h3,
-    #historical-insights .cf-chart-title h3 {
-        font-size: 14px !important;
-        margin-bottom: 10px !important;
-    }
-
-    .cf-heat {
-        min-width: 680px;
-    }
-
-    .analytics-chart {
-        height: 230px;
-    }
-}
-
-
-/* =========================================
-   SMALL PHONES
-========================================= */
-
-@media (max-width: 380px) {
-
-    #historical-insights .cf-chart-card {
-        height: 245px !important;
-        min-height: 245px !important;
-        max-height: 245px !important;
-    }
-
-    #historical-insights .cf-chart-card.cf-wide {
-        height: 265px !important;
-        min-height: 265px !important;
-        max-height: 265px !important;
-    }
-}
-
-
-/* =========================================
-   PRINT
-========================================= */
-
-@media print {
-
-    .cf-analytics-tools,
-    .mobile-tabbar,
-    .desktop-nav,
-    .topbar-status {
-        display: none !important;
-    }
-
-    .page-view {
-        display: none !important;
-    }
-
-    .page-view.active {
-        display: block !important;
-    }
-
-    #historical-insights .cf-chart-card {
-        break-inside: avoid;
-    }
+  #page-insights .panel-section {
+    margin: 18px 0 24px;
+    padding: 20px 16px;
+    border-radius: 22px;
+  }
+  #page-insights .section-heading { display: block; }
+  #page-insights .map-badge,
+  #page-insights .cf-data-badge { margin-top: 12px; }
+  #page-insights .analytics-cards,
+  #page-insights .cf-kpis,
+  #page-insights .charts-grid,
+  #page-insights .cf-chart-grid,
+  #page-insights .cf-forecast-zone-cards,
+  #page-insights .cf-forecast-summary { grid-template-columns: minmax(0, 1fr); }
+  #page-insights .analytics-card { padding: 14px 16px; }
+  #page-insights .analytics-card p { margin: 10px 0 7px; }
+  #page-insights .analytics-chart,
+  #page-insights .cf-chart-card { height: 310px; padding: 16px 14px; }
+  #page-insights .cf-wide { height: 360px; }
+  #page-insights .cf-kpis article { padding: 10px 0; border: 0; border-bottom: 1px solid #e2e8f0; border-radius: 0; background: transparent; }
+  #page-insights .cf-forecast-table-card { padding: 12px; }
 }
