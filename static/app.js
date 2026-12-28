@@ -59,6 +59,11 @@ async function loadZoneStatus() {
                 ? `Reports counted in last hour: ${zone.reports_count}`
                 : "Reports counted in last hour: 0";
 
+            const studentEstimate = document.createElement("p");
+            studentEstimate.textContent = zone.status === "recent" && zone.estimated_students
+                ? `Estimated students (based on reported level): ${zone.estimated_students}`
+                : "Estimated students: Not available";
+
             const updated = document.createElement("p");
             if (zone.last_updated) {
                 const age = zone.age_minutes ?? 0;
@@ -67,7 +72,7 @@ async function loadZoneStatus() {
                 updated.textContent = "No student reports submitted yet.";
             }
 
-            card.append(title, crowd, count, updated);
+            card.append(title, crowd, studentEstimate, count, updated);
             statusBox.appendChild(card);
         });
     } catch (error) {
@@ -224,10 +229,15 @@ async function loadPredictions() {
             const crowd = document.createElement("h4");
             crowd.textContent = "Current schedule estimate: " + item.predicted_crowd;
 
+            const studentEstimate = document.createElement("p");
+            studentEstimate.textContent = item.estimated_students
+                ? "Estimated students: " + item.estimated_students
+                : "Estimated students: Not available";
+
             const reason = document.createElement("p");
             reason.textContent = item.reason || "No schedule estimate available";
 
-            card.append(title, crowd, reason);
+            card.append(title, crowd, studentEstimate, reason);
             box.appendChild(card);
         });
 
@@ -254,6 +264,11 @@ async function loadPredictions() {
             const crowd = document.createElement("h4");
             crowd.textContent = "Estimated crowd: " + item.predicted_crowd;
 
+            const studentEstimate = document.createElement("p");
+            studentEstimate.textContent = item.estimated_students
+                ? "Estimated students: " + item.estimated_students
+                : "Estimated students: Not available";
+
             const source = document.createElement("p");
             source.textContent = "Basis: " + item.source;
 
@@ -264,7 +279,7 @@ async function loadPredictions() {
             confidence.textContent =
                 `${item.confidence} · ${item.historical_reports} reports from ${item.historical_days} previous days`;
 
-            card.append(title, time, crowd, source, reason, confidence);
+            card.append(title, time, crowd, studentEstimate, source, reason, confidence);
             box.appendChild(card);
         });
     } catch (error) {
@@ -422,6 +437,11 @@ async function showZoneDetails(zone) {
         const countLine = document.createElement("p");
         countLine.textContent = `Reports counted in last hour: ${current?.reports_count ?? 0}`;
 
+        const actualEstimateLine = document.createElement("p");
+        actualEstimateLine.textContent = current?.status === "recent" && current?.estimated_students
+            ? `Estimated students (based on reported level): ${current.estimated_students}`
+            : "Estimated students from recent reports: Not available";
+
         const updatedLine = document.createElement("p");
         updatedLine.textContent = current?.last_updated
             ? `Last report: ${new Date(current.last_updated).toLocaleString()} (${current.age_minutes} min ago)`
@@ -430,13 +450,18 @@ async function showZoneDetails(zone) {
         const predictionLine = document.createElement("p");
         predictionLine.textContent = `Schedule-based estimate: ${prediction?.predicted_crowd || "No estimate"}`;
 
+        const scheduleCountLine = document.createElement("p");
+        scheduleCountLine.textContent = prediction?.estimated_students
+            ? `Schedule-based estimated students: ${prediction.estimated_students}`
+            : "Schedule-based estimated students: Not available";
+
         const reasonLine = document.createElement("p");
         reasonLine.textContent = prediction?.reason || "No schedule estimate available.";
 
         const noteLine = document.createElement("small");
         noteLine.textContent = "Recent crowd level is calculated from student-submitted reports in the last 60 minutes. Schedule estimate is a separate rule-based forecast.";
 
-        details.append(title, currentLine, countLine, updatedLine, predictionLine, reasonLine, noteLine);
+        details.append(title, currentLine, actualEstimateLine, countLine, updatedLine, predictionLine, scheduleCountLine, reasonLine, noteLine);
         campusLeafletMap?.setView([info.lat, info.lng], Math.max(campusLeafletMap.getZoom(), 17));
     } catch (error) {
         details.textContent = "Unable to load zone information. Check that the CampusFlow server is running.";
@@ -471,9 +496,13 @@ async function updateMapMarkers() {
             const sourceLabel = hasRecentReports
                 ? `${status.reports_count} reports in last hour`
                 : `Schedule estimate: ${level}`;
+            const studentRange = hasRecentReports
+                ? status.estimated_students
+                : prediction?.estimated_students;
+            const studentLabel = studentRange ? ` · Estimated students: ${studentRange}` : "";
             if (marker) {
                 marker.bindTooltip(
-                    `${zone} · ${CAMPUS_ZONES[zone].name} · ${level} · ${sourceLabel}`,
+                    `${zone} · ${CAMPUS_ZONES[zone].name} · ${level}${studentLabel} · ${sourceLabel}`,
                     { direction: "top", offset: [0, -8] }
                 );
             }
