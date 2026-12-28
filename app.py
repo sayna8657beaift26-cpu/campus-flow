@@ -161,6 +161,12 @@ def get_zone_status():
                     "reports_count": len(recent), "average_score": round(avg, 2),
                     "last_updated": newest["created_at"], "age_minutes": newest["age_minutes"],
                     "latest_report_crowd": newest["crowd"],
+                    "estimated_students": (
+                        {"High": "70–80", "Medium": "50–55", "Very Low": "30–35"}.get(crowd)
+                        if zone in SPECIAL_ZONES else
+                        {"High": "300–400" if datetime.now(IST).weekday() < 5 and 12 <= datetime.now(IST).hour < 14 else "200–250",
+                         "Medium": "130–150", "Low": "80–100"}.get(crowd)
+                    ),
                     "freshness_window_minutes": freshness
                 })
             elif latest:
@@ -872,7 +878,9 @@ def forecast_ten_days():
         reports = get_all_reports()
         schedules = schedule_records()
         forecast = []
-        for offset in (range(11) if schedules else range(0)):
+        # Exactly the next 10 calendar days (tomorrow through day 10).
+        # Keep the dates visible even when the admin has not entered a schedule.
+        for offset in range(1, 11):
             target = today + timedelta(days=offset)
             day_items = []
             for zone in ZONES:
@@ -944,9 +952,9 @@ def forecast_ten_days():
         return jsonify({
             "generated_at": datetime.now(IST).isoformat(),
             "timezone": "Asia/Kolkata",
-            "window_start": today.isoformat(),
+            "window_start": (today + timedelta(days=1)).isoformat(),
             "window_end": (today + timedelta(days=10)).isoformat(),
-            "method": "Rolling window: today plus the next 10 calendar days. Forecast entries appear only where admin timetable, holiday or event data applies; not a guaranteed or trained ML prediction.",
+            "method": "Next 10 calendar days. Forecast entries appear only where admin timetable, holiday or event data applies; unscheduled zones remain blank. Not a guaranteed or trained ML prediction.",
             "forecast": forecast
         })
     except Exception:
