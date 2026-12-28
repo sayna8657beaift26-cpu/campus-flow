@@ -9,6 +9,10 @@ IST = ZoneInfo("Asia/Kolkata")
 ZONES = ["Z01", "Z02", "Z03", "Z04"]
 SCORE_MAP = {"Low": 1, "Medium": 2, "High": 3}
 LEVEL_MAP = {1: "Low", 2: "Medium", 3: "High"}
+SPECIAL_ZONES = {"Z02", "Z03"}
+# Reports created before this rollout are interpreted using the previous
+# Alpha Zone / Sportitorium labels. Their raw records remain untouched.
+LEGACY_CROWD_CUTOFF = datetime(2026, 12, 28, 17, 38, 45, tzinfo=IST)
 
 
 def get_supabase() -> Client:
@@ -36,6 +40,46 @@ def parse_created_at(value):
         return None
 
 
+def is_legacy_special_report(row):
+    if row.get("zone") not in SPECIAL_ZONES:
+        return False
+    created = parse_created_at(row.get("created_at"))
+    return bool(created and created.astimezone(IST) < LEGACY_CROWD_CUTOFF)
+
+
+def normalize_special_level(row):
+    """Translate old Z02/Z03 labels to the new scale without editing stored data."""
+    level = row.get("crowd")
+    if row.get("zone") not in SPECIAL_ZONES:
+        return level
+    if is_legacy_special_report(row):
+        return {"Low": "Very Low", "Medium": "Medium", "High": "High"}.get(level)
+    return level
+
+
+def special_level_score(level):
+    """Ordinal score for Z02/Z03 historical crowd-level predictions."""
+    return {"Very Low": 1, "Medium": 2, "High": 3}.get(level)
+
+
+def reports_for_ai_model(reports):
+    """Keep legacy High reports out of student-level training; keep share counts raw."""
+    prepared = []
+    for row in reports:
+        copy = dict(row)
+        if row.get("zone") in SPECIAL_ZONES:
+            level = normalize_special_level(row)
+            # Legacy High contributes to historical report-share/percentage
+            # calculations, but must not train the new student-estimate model.
+            if is_legacy_special_report(row) and row.get("crowd") == "High":
+                continue
+            # The existing model has a three-class Low/Medium/High vocabulary.
+            # Very Low is represented as its lowest class only inside the model.
+            copy["crowd"] = "Low" if level == "Very Low" else level
+        prepared.append(copy)
+    return prepared
+
+
 @app.route("/")
 def home():
     return render_template("index.html")
@@ -48,8 +92,9 @@ def add_report():
     note = data.get("note", "")
     if zone not in ZONES:
         return jsonify({"error": "Invalid zone"}), 400
-    if crowd not in SCORE_MAP:
-        return jsonify({"error": "Invalid crowd level"}), 400
+    allowed_crowds = {"Very Low", "Medium", "High"} if zone in SPECIAL_ZONES else {"Low", "Medium", "High"}
+    if crowd not in allowed_crowds:
+        return jsonify({"error": "Invalid crowd level for this zone"}), 400
     try:
         payload = {
             "zone": zone,
@@ -91,15 +136,21 @@ def get_zone_status():
                 if latest is None:
                     latest = (report, created)
                 age = max(0, (now - created).total_seconds() / 60)
-                if age <= freshness and report.get("crowd") in SCORE_MAP:
+                valid_level = (report.get("crowd") in {"Very Low", "Medium", "High"}
+                               if zone in SPECIAL_ZONES else report.get("crowd") in SCORE_MAP)
+                if age <= freshness and valid_level:
                     recent.append({
                         "crowd": report["crowd"],
                         "created_at": report.get("created_at"),
                         "age_minutes": round(age)
                     })
             if recent:
-                avg = sum(SCORE_MAP[x["crowd"]] for x in recent) / len(recent)
-                crowd = "Low" if avg < 1.5 else "Medium" if avg < 2.5 else "High"
+                if zone in SPECIAL_ZONES:
+                    avg = sum(special_level_score(x["crowd"]) for x in recent) / len(recent)
+                    crowd = "Very Low" if avg < 1.5 else "Medium" if avg < 2.5 else "High"
+                else:
+                    avg = sum(SCORE_MAP[x["crowd"]] for x in recent) / len(recent)
+                    crowd = "Low" if avg < 1.5 else "Medium" if avg < 2.5 else "High"
                 newest = recent[0]
                 result.append({
                     "zone": zone, "crowd": crowd, "status": "recent",
@@ -171,10 +222,13 @@ def get_predictions():
             })
             history = []
             for row in reports:
-                if row.get("zone") == zone and row.get("crowd") in SCORE_MAP:
+                if row.get("zone") == zone:
                     dt = parse_created_at(row.get("created_at"))
                     if dt:
-                        history.append((row["crowd"], dt.astimezone(IST)))
+                        level = normalize_special_level(row) if zone in SPECIAL_ZONES else row.get("crowd")
+                        if (special_level_score(level) is not None if zone in SPECIAL_ZONES
+                                else level in SCORE_MAP):
+                            history.append((level, dt.astimezone(IST)))
             for minutes in [15, 30, 60]:
                 target = now + timedelta(minutes=minutes)
                 scores, days = [], set()
@@ -185,11 +239,15 @@ def get_predictions():
                     target_minute = target.hour * 60 + target.minute
                     gap = abs(old_minute - target_minute)
                     if min(gap, 1440 - gap) <= 30:
-                        scores.append(SCORE_MAP[level])
+                        score = special_level_score(level) if zone in SPECIAL_ZONES else SCORE_MAP[level]
+                        scores.append(score)
                         days.add(observed.date())
                 if len(scores) >= 3 and len(days) >= 3:
                     avg = sum(scores) / len(scores)
-                    predicted = LEVEL_MAP[max(1, min(3, int(round(avg))))]
+                    if zone in SPECIAL_ZONES:
+                        predicted = {1: "Very Low", 2: "Medium", 3: "High"}[max(1, min(3, int(round(avg))))]
+                    else:
+                        predicted = LEVEL_MAP[max(1, min(3, int(round(avg))))]
                     source, confidence = "Historical reports", "Early estimate"
                     reason_text = f"Based on {len(scores)} matching reports across {len(days)} previous days."
                 else:
@@ -226,7 +284,8 @@ def get_ai_predictions():
     try:
         reports = get_all_reports()
 
-        model, model_status = train_campus_model(reports)
+        model_reports = reports_for_ai_model(reports)
+        model, model_status = train_campus_model(model_reports)
 
         if model is None:
             return jsonify({
@@ -261,7 +320,8 @@ def get_ai_current_predictions():
     try:
         now = datetime.now(IST)
         reports = get_all_reports()
-        model, model_status = train_campus_model(reports)
+        model_reports = reports_for_ai_model(reports)
+        model, model_status = train_campus_model(model_reports)
         model_predictions = {}
         source = "Schedule and historical pattern fallback"
 
@@ -287,25 +347,48 @@ def get_ai_current_predictions():
             level = item.get("predicted_crowd") or item.get("crowd")
             if special_peak:
                 level = "High"
-            if level not in SCORE_MAP:
+            valid_level = (level in {"Very Low", "Medium", "High"}
+                           if zone in SPECIAL_ZONES else level in SCORE_MAP)
+            if not valid_level:
                 scheduled, _reason = schedule_estimate(zone, now)
-                level = scheduled if scheduled in SCORE_MAP else None
+                level = scheduled if (scheduled in ({"Very Low", "Medium", "High"} if zone in SPECIAL_ZONES else SCORE_MAP)) else None
 
-            # If the ML model has no class for this zone/time, use that zone's
-            # stored crowd history as a transparent instant fallback.
-            if level not in SCORE_MAP:
-                historical_scores = [
-                    SCORE_MAP[row.get("crowd")]
-                    for row in reports
-                    if row.get("zone") == zone and row.get("crowd") in SCORE_MAP
-                ]
+            # Historical fallback uses the translated scale for Z02/Z03.
+            valid_level = (level in {"Very Low", "Medium", "High"}
+                           if zone in SPECIAL_ZONES else level in SCORE_MAP)
+            if not valid_level:
+                historical_scores = []
+                for row in reports:
+                    if row.get("zone") != zone:
+                        continue
+                    # Legacy High is historical-only: never use it as a
+                    # fallback input for current crowd/student estimates.
+                    if zone in SPECIAL_ZONES and is_legacy_special_report(row) and row.get("crowd") == "High":
+                        continue
+                    normalized = normalize_special_level(row)
+                    if zone in SPECIAL_ZONES:
+                        score = special_level_score(normalized)
+                    else:
+                        score = SCORE_MAP.get(normalized)
+                    if score is not None:
+                        historical_scores.append(score)
                 if historical_scores:
                     average = sum(historical_scores) / len(historical_scores)
-                    level = "Low" if average < 1.5 else "Medium" if average < 2.5 else "High"
+                    if zone in SPECIAL_ZONES:
+                        level = "Very Low" if average < 1.5 else "Medium" if average < 2.5 else "High"
+                    else:
+                        level = "Low" if average < 1.5 else "Medium" if average < 2.5 else "High"
+
+            # Old Z02/Z03 High records are excluded from model/student estimates;
+            # they remain included in total report-share percentages.
+            if zone in SPECIAL_ZONES and level == "Low":
+                level = "Very Low"
 
             percentage = (zone_counts[zone] / total_reports * 100) if total_reports else 0.0
             students = None
-            if level == "High":
+            if zone in SPECIAL_ZONES:
+                students = {"High": "70–80", "Medium": "50–55", "Very Low": "30–35"}.get(level)
+            elif level == "High":
                 students = "300–400" if special_peak else "200–250"
             elif level == "Medium":
                 students = "130–150"
@@ -347,8 +430,9 @@ def save_ai_validation_prediction():
     target_at = data.get("target_at")
     predicted_at = data.get("predicted_at")
 
-    if zone not in ZONES or crowd not in SCORE_MAP:
+    if zone not in ZONES or crowd not in (SCORE_MAP if zone not in SPECIAL_ZONES else {"Very Low", "Medium", "High"}):
         return jsonify({"error": "Invalid zone or predicted crowd level"}), 400
+    validation_crowd = "Low" if zone in SPECIAL_ZONES and crowd == "Very Low" else crowd
 
     target_dt = parse_created_at(target_at)
     predicted_dt = parse_created_at(predicted_at) or datetime.now(timezone.utc)
@@ -358,7 +442,7 @@ def save_ai_validation_prediction():
     try:
         payload = {
             "zone": zone,
-            "predicted_crowd": crowd,
+            "predicted_crowd": validation_crowd,
             "predicted_at": predicted_dt.isoformat(),
             "target_at": target_dt.isoformat()
         }
