@@ -1,18 +1,27 @@
-from flask import Flask, request, jsonify, render_template, session
+from flask import Flask, request, jsonify, render_template
 from supabase import create_client, Client
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 import os
-import hmac
-import secrets
 from ai_engine import train_campus_model, predict_future
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY")
-app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=True)
 IST = ZoneInfo("Asia/Kolkata")
 ZONES = ["Z01", "Z02", "Z03", "Z04"]
 SCORE_MAP = {"Low": 1, "Medium": 2, "High": 3}
 LEVEL_MAP = {1: "Low", 2: "Medium", 3: "High"}
+
+
+def estimated_student_range(crowd, when):
+    """Rule-based student-count range; this is an estimate, not a live headcount."""
+    if crowd == "High":
+        if when.weekday() < 5 and 12 <= when.hour < 14:
+            return "300–400"
+        return "200–250"
+    if crowd == "Medium":
+        return "130–150"
+    if crowd == "Low":
+        return "80–100"
+    return None
 
 
 def get_supabase() -> Client:
@@ -110,6 +119,7 @@ def get_zone_status():
                     "reports_count": len(recent), "average_score": round(avg, 2),
                     "last_updated": newest["created_at"], "age_minutes": newest["age_minutes"],
                     "latest_report_crowd": newest["crowd"],
+                    "estimated_students": estimated_student_range(crowd, now.astimezone(IST)),
                     "freshness_window_minutes": freshness
                 })
             elif latest:
@@ -140,6 +150,8 @@ def schedule_estimate(zone, when):
     weekday, weekend = day < 5, day >= 5
     winter = month in [12, 1, 2]
     crowd, reason = "No schedule estimate", ""
+    if weekday and 12 <= hour < 14:
+        return "High", "Weekday lunch-time peak (all zones)"
     if zone == "Z01":
         if weekday and 12 <= hour < 14:
             crowd, reason = "High", "Weekday lunch-time peak"
@@ -171,6 +183,7 @@ def get_predictions():
             crowd, reason = schedule_estimate(zone, now)
             predictions.append({
                 "zone": zone, "predicted_crowd": crowd, "reason": reason,
+                "estimated_students": estimated_student_range(crowd, now),
                 "prediction_type": "Schedule-based estimate"
             })
             history = []
@@ -207,8 +220,9 @@ def get_predictions():
                 future.append({
                     "zone": zone, "minutes_ahead": minutes,
                     "target_time": target.strftime("%I:%M %p"),
-                    "predicted_crowd": predicted, "source": source,
-                    "reason": reason_text, "confidence": confidence,
+                    "predicted_crowd": predicted,
+                    "estimated_students": estimated_student_range(predicted, target),
+                    "source": source, "reason": reason_text, "confidence": confidence,
                     "historical_reports": len(scores), "historical_days": len(days)
                 })
         return jsonify({
@@ -578,205 +592,6 @@ def get_seven_day_forecast():
     except Exception as exc:
         app.logger.exception("Could not generate seven-day forecast")
         return jsonify({"error": "Could not generate seven-day forecast", "details": str(exc)}), 500
-
-
-
-
-# ---------------------------------------------------------------------------
-# CAMPUS SCHEDULE MANAGER (ADMIN ONLY) + 10-DAY PUBLIC FORECAST
-# Required Render variables: ADMIN_USERNAME, ADMIN_PASSWORD, SECRET_KEY
-# Required Supabase table: campus_schedule (SQL supplied separately).
-# ---------------------------------------------------------------------------
-
-def admin_authenticated():
-    return session.get("campusflow_admin") is True
-
-def admin_csrf_valid():
-    supplied = request.headers.get("X-CSRF-Token", "")
-    expected = session.get("campusflow_csrf", "")
-    return bool(supplied and expected and hmac.compare_digest(supplied, expected))
-
-def schedule_table():
-    return get_supabase().table("campus_schedule")
-
-def schedule_records():
-    response = schedule_table().select("*").order("created_at", desc=True).execute()
-    return response.data or []
-
-@app.route("/api/admin/status", methods=["GET"])
-def admin_status():
-    if admin_authenticated():
-        token = session.get("campusflow_csrf")
-        if not token:
-            token = secrets.token_urlsafe(32)
-            session["campusflow_csrf"] = token
-        return jsonify({"authenticated": True, "csrf_token": token})
-    return jsonify({"authenticated": False})
-
-@app.route("/api/admin/login", methods=["POST"])
-def admin_login():
-    username = os.environ.get("ADMIN_USERNAME", "")
-    password = os.environ.get("ADMIN_PASSWORD", "")
-    secret = os.environ.get("SECRET_KEY", "")
-    if not username or not password or not secret:
-        return jsonify({"error": "Admin login is not configured. Set ADMIN_USERNAME, ADMIN_PASSWORD and SECRET_KEY in Render."}), 503
-    data = request.get_json(silent=True) or {}
-    supplied_user = str(data.get("username", ""))
-    supplied_pass = str(data.get("password", ""))
-    valid_user = hmac.compare_digest(supplied_user, username)
-    valid_pass = hmac.compare_digest(supplied_pass, password)
-    if not (valid_user and valid_pass):
-        return jsonify({"error": "Incorrect username or password."}), 401
-    session.clear()
-    session["campusflow_admin"] = True
-    session["campusflow_csrf"] = secrets.token_urlsafe(32)
-    return jsonify({"message": "Admin login successful.", "csrf_token": session["campusflow_csrf"]})
-
-@app.route("/api/admin/logout", methods=["POST"])
-def admin_logout():
-    if not admin_authenticated() or not admin_csrf_valid():
-        return jsonify({"error": "Unauthorized request."}), 401
-    session.clear()
-    return jsonify({"message": "Logged out."})
-
-@app.route("/api/admin/schedule", methods=["GET", "POST"])
-def admin_schedule():
-    if not admin_authenticated():
-        return jsonify({"error": "Admin login required."}), 401
-    if request.method == "GET":
-        try:
-            return jsonify(schedule_records())
-        except Exception:
-            app.logger.exception("Could not load campus schedule")
-            return jsonify({"error": "Could not load schedule. Check Supabase table setup."}), 500
-
-    if not admin_csrf_valid():
-        return jsonify({"error": "Session security check failed. Refresh admin page and try again."}), 403
-    data = request.get_json(silent=True) or {}
-    kind = data.get("schedule_type")
-    if kind not in ("timetable", "holiday", "event"):
-        return jsonify({"error": "Invalid schedule type."}), 400
-    title = str(data.get("title", "")).strip()[:120]
-    if not title:
-        return jsonify({"error": "Please enter a title or activity name."}), 400
-    zone = data.get("zone") or None
-    if zone is not None and zone not in ZONES:
-        return jsonify({"error": "Invalid zone."}), 400
-    payload = {
-        "schedule_type": kind, "title": title, "zone": zone,
-        "day_of_week": data.get("day_of_week"),
-        "start_date": data.get("start_date") or None,
-        "end_date": data.get("end_date") or None,
-        "start_time": data.get("start_time") or None,
-        "end_time": data.get("end_time") or None,
-        "expected_crowd": data.get("expected_crowd") or None,
-        "is_full_closure": bool(data.get("is_full_closure", False)),
-        "description": str(data.get("description", ""))[:500]
-    }
-    try:
-        if kind == "timetable":
-            day = payload["day_of_week"]
-            if day is None or not isinstance(day, int) or day < 0 or day > 6 or not zone or not payload["start_time"] or not payload["end_time"]:
-                return jsonify({"error": "Timetable requires weekday, zone, start time and end time."}), 400
-        else:
-            if not payload["start_date"]:
-                return jsonify({"error": "A start date is required."}), 400
-            datetime.strptime(payload["start_date"], "%Y-%m-%d")
-            if payload["end_date"]:
-                datetime.strptime(payload["end_date"], "%Y-%m-%d")
-            if kind == "event" and not zone:
-                return jsonify({"error": "Choose the event zone."}), 400
-        response = schedule_table().insert(payload).execute()
-        return jsonify({"message": "Schedule saved.", "record": (response.data or [{}])[0]}), 201
-    except ValueError:
-        return jsonify({"error": "Please enter valid dates in YYYY-MM-DD format."}), 400
-    except Exception:
-        app.logger.exception("Could not save campus schedule")
-        return jsonify({"error": "Could not save schedule. Check Supabase table and permissions."}), 500
-
-@app.route("/api/admin/schedule/<record_id>", methods=["DELETE"])
-def delete_admin_schedule(record_id):
-    if not admin_authenticated() or not admin_csrf_valid():
-        return jsonify({"error": "Unauthorized request."}), 401
-    try:
-        schedule_table().delete().eq("id", record_id).execute()
-        return jsonify({"message": "Schedule item deleted."})
-    except Exception:
-        app.logger.exception("Could not delete campus schedule item")
-        return jsonify({"error": "Could not delete schedule item."}), 500
-
-@app.route("/api/forecast/10-days", methods=["GET"])
-def forecast_ten_days():
-    try:
-        today = datetime.now(IST).date()
-        reports = get_all_reports()
-        schedules = schedule_records()
-        forecast = []
-        for offset in range(10):
-            target = today + timedelta(days=offset)
-            day_items = []
-            for zone in ZONES:
-                applicable = []
-                for item in schedules:
-                    item_zone = item.get("zone")
-                    if item_zone and item_zone != zone:
-                        continue
-                    kind = item.get("schedule_type")
-                    if kind == "timetable" and item.get("day_of_week") == target.weekday():
-                        applicable.append(item)
-                    elif kind in ("holiday", "event"):
-                        start = item.get("start_date")
-                        end = item.get("end_date") or start
-                        if start and start <= target.isoformat() <= end:
-                            applicable.append(item)
-
-                holiday = next((x for x in applicable if x.get("schedule_type") == "holiday"), None)
-                event = next((x for x in applicable if x.get("schedule_type") == "event"), None)
-                weekday_reports = []
-                for report in reports:
-                    if report.get("zone") != zone or report.get("crowd") not in SCORE_MAP:
-                        continue
-                    created = parse_created_at(report.get("created_at"))
-                    if created and created.astimezone(IST).weekday() == target.weekday():
-                        weekday_reports.append(SCORE_MAP[report["crowd"]])
-                if holiday and holiday.get("is_full_closure"):
-                    level, reason = "Low", "Full closure entered by campus admin"
-                    status = "Campus closed"
-                elif holiday:
-                    base_score = max(1, min(3, round(sum(weekday_reports) / len(weekday_reports)))) if weekday_reports else 2
-                    level = LEVEL_MAP[max(1, base_score - 1)]
-                    reason, status = "Partial closure entered by campus admin; estimate reduced", "Partial closure"
-                elif event and event.get("expected_crowd") in SCORE_MAP:
-                    level, reason = event["expected_crowd"], "Admin-entered campus event"
-                    status = event.get("title", "Campus event")
-                elif weekday_reports:
-                    avg = sum(weekday_reports) / len(weekday_reports)
-                    level = LEVEL_MAP[max(1, min(3, round(avg)))]
-                    reason = "Historical reports from matching weekdays"
-                    status = "Estimated"
-                    if any(x.get("schedule_type") == "timetable" for x in applicable) and level == "Low":
-                        level, reason = "Medium", "Timetable activity adjustment + weekday history"
-                elif any(x.get("schedule_type") == "timetable" for x in applicable):
-                    level, reason, status = "Medium", "Admin-entered weekly timetable", "Scheduled activity"
-                else:
-                    level, reason, status = "Medium", "Baseline estimate; limited matching history", "Estimated"
-                day_items.append({
-                    "zone": zone, "name": {
-                        "Z01": "Square One", "Z02": "Alpha Zone",
-                        "Z03": "Sportitorium", "Z04": "Academic Blocks"
-                    }[zone],
-                    "level": level, "status": status, "reason": reason
-                })
-            forecast.append({"date": target.isoformat(), "day": target.strftime("%A"), "zones": day_items})
-        return jsonify({
-            "generated_at": datetime.now(IST).isoformat(),
-            "timezone": "Asia/Kolkata",
-            "method": "Transparent heuristic combining matching-weekday reports and admin-entered timetable, holidays and events; not a guaranteed or trained ML prediction.",
-            "forecast": forecast
-        })
-    except Exception:
-        app.logger.exception("Could not generate ten-day forecast")
-        return jsonify({"error": "Could not generate ten-day forecast. Check Supabase connection and campus_schedule table."}), 500
 
 
 @app.route("/service-worker.js")
