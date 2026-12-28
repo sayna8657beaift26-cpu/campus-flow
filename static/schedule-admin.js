@@ -67,7 +67,7 @@
     const root = $("cfTenDayForecast"); if (!root) return;
     try {
       const data = await api("/api/forecast/10-days");
-      root.innerHTML = data.forecast.map(day => `<article class="cf-forecast-day"><h3>${escapeHTML(day.day)}, ${escapeHTML(day.date)}</h3><div class="cf-forecast-zones">${day.zones.map(z => `<div class="cf-forecast-zone"><strong>${escapeHTML(z.zone)} · ${escapeHTML(z.name)}</strong><span class="cf-level-${z.level.toLowerCase()}">${escapeHTML(z.level)}${z.status === "Campus closed" ? " · Closed" : ""}</span><small>${escapeHTML(z.reason)}</small></div>`).join("")}</div></article>`).join("");
+      root.innerHTML = data.forecast.map(day => `<article class="cf-forecast-day"><h3>${escapeHTML(day.day)}, ${escapeHTML(day.date)}</h3><div class="cf-forecast-zones">${day.zones.map(z => `<div class="cf-forecast-zone"><strong>${escapeHTML(z.zone)} · ${escapeHTML(z.name)}</strong><span class="cf-level-${z.level ? z.level.toLowerCase().replace(/[^a-z-]/g, "") : "none"}">${escapeHTML(z.level || "No schedule")}${z.status === "Campus closed" ? " · Closed" : ""}</span><small>${escapeHTML(z.reason)}</small></div>`).join("")}</div></article>`).join("");
     } catch (err) { root.textContent = err.message; }
   }
   document.addEventListener("DOMContentLoaded", () => {
