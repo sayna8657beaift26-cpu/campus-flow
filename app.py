@@ -5,6 +5,8 @@ from zoneinfo import ZoneInfo
 import os
 import hmac
 import secrets
+import threading
+import time
 from ai_engine import train_campus_model, predict_future
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY")
@@ -84,6 +86,49 @@ def reports_for_ai_model(reports):
     return prepared
 
 
+# ------------------------------------------------------------
+# AI MODEL CACHE
+# Reuse the trained model instead of training on every request.
+# ------------------------------------------------------------
+
+AI_MODEL_CACHE = {
+    "model": None,
+    "status": None,
+    "created_at": 0.0
+}
+
+AI_MODEL_CACHE_TTL = 300  # seconds (5 minutes)
+AI_MODEL_LOCK = threading.Lock()
+
+
+def get_cached_ai_model(reports):
+    """Reuse the trained model until it expires or a report is submitted."""
+    now = time.time()
+
+    with AI_MODEL_LOCK:
+        cache_age = now - AI_MODEL_CACHE["created_at"]
+
+        if (
+            AI_MODEL_CACHE["created_at"] > 0
+            and cache_age < AI_MODEL_CACHE_TTL
+        ):
+            return AI_MODEL_CACHE["model"], AI_MODEL_CACHE["status"]
+
+        model, model_status = get_cached_ai_model(reports)
+
+        AI_MODEL_CACHE["model"] = model
+        AI_MODEL_CACHE["status"] = model_status
+        AI_MODEL_CACHE["created_at"] = time.time()
+
+        return model, model_status
+
+
+def invalidate_ai_model_cache():
+    """Force the next AI request to rebuild the model."""
+    with AI_MODEL_LOCK:
+        AI_MODEL_CACHE["created_at"] = 0.0
+
+
 @app.route("/")
 def home():
     return render_template("index.html")
@@ -108,6 +153,10 @@ def add_report():
         }
         response = get_supabase().table("reports").insert(payload).execute()
         saved = (response.data or [{}])[0]
+
+        # A new report changes the AI training data.
+        invalidate_ai_model_cache()
+
         return jsonify({"message": "Report saved successfully!", "report": saved}), 201
     except Exception as exc:
         app.logger.exception("Could not save report to Supabase")
@@ -294,8 +343,7 @@ def get_ai_predictions():
     try:
         reports = get_all_reports()
 
-        model_reports = reports_for_ai_model(reports)
-        model, model_status = train_campus_model(model_reports)
+        model, model_status = get_cached_ai_model(reports)
 
         if model is None:
             return jsonify({
@@ -330,8 +378,7 @@ def get_ai_current_predictions():
     try:
         now = datetime.now(IST)
         reports = get_all_reports()
-        model_reports = reports_for_ai_model(reports)
-        model, model_status = train_campus_model(model_reports)
+        model, model_status = get_cached_ai_model(reports)
         model_predictions = {}
         source = "Schedule and historical pattern fallback"
 
