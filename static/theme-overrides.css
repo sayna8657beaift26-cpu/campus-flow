@@ -460,3 +460,10 @@ footer, .footer-brand { color:var(--cf-muted) !important; }
         width: 220px;
     }
 }
+/* Remove duplicate top navigation on mobile only */
+@media screen and (max-width: 760px) {
+    header.app-topbar .desktop-nav {
+        display: none !important;
+        visibility: hidden !important;
+    }
+}
