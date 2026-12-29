@@ -1,4 +1,4 @@
-const CACHE_NAME = "campusflow-v5";
+const CACHE_NAME = "campusflow-v6";
 
 const APP_SHELL = [
     "/",
